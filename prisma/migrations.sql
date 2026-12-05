@@ -484,3 +484,34 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
     ALTER TABLE "attendance_anomaly_notices" ADD CONSTRAINT "attendance_anomaly_notices_staffId_fkey" FOREIGN KEY ("staffId") REFERENCES "staff"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+-- AddTimeBasedShifts: 時刻で組む出演予定（星狼。2026-12-05。docs/requirements.md 3.11）
+-- 店舗のフラグ（既定オフ＝従来どおり）と、キャストの「入れる時間」（1日1区間）。追加のみ。
+ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeBasedShifts" BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS "shift_time_availabilities" (
+    "id" TEXT NOT NULL,
+    "organizationId" TEXT NOT NULL,
+    "storeId" TEXT NOT NULL,
+    "staffId" TEXT NOT NULL,
+    "businessDate" TEXT NOT NULL,
+    "type" "AvailabilityType" NOT NULL DEFAULT 'AVAILABLE',
+    "startAt" TIMESTAMP(3),
+    "endAt" TIMESTAMP(3),
+    "note" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "shift_time_availabilities_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS "shift_time_availabilities_staffId_storeId_businessDate_key" ON "shift_time_availabilities"("staffId", "storeId", "businessDate");
+CREATE INDEX IF NOT EXISTS "shift_time_availabilities_storeId_businessDate_idx" ON "shift_time_availabilities"("storeId", "businessDate");
+
+DO $$ BEGIN
+    ALTER TABLE "shift_time_availabilities" ADD CONSTRAINT "shift_time_availabilities_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+    ALTER TABLE "shift_time_availabilities" ADD CONSTRAINT "shift_time_availabilities_storeId_fkey" FOREIGN KEY ("storeId") REFERENCES "stores"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+    ALTER TABLE "shift_time_availabilities" ADD CONSTRAINT "shift_time_availabilities_staffId_fkey" FOREIGN KEY ("staffId") REFERENCES "staff"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;

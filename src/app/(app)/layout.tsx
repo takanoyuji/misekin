@@ -10,6 +10,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { ThemeScope } from "@/components/layout/theme-scope";
 import { buildPresentation } from "@/lib/verticals/server";
 import type { ThemeKey } from "@/lib/verticals";
+import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
 
 export default async function AppLayout({
   children,
@@ -34,6 +35,8 @@ export default async function AppLayout({
   let staffTerm = "スタッフ";
   // 退勤の日報を使う店舗がある組織だけ、管理メニューに「日報」を出す
   let showDailyReports = false;
+  // 見る店がすべて時刻で組む出演予定の店（星狼）なら、メニューから「シフト」の言葉を外す
+  let timeBasedShiftsOnly = false;
   if (activeOrgId) {
     const org = await db.organization.findUnique({
       where: { id: activeOrgId },
@@ -59,6 +62,7 @@ export default async function AppLayout({
     const role = await getOrganizationRole(session.user?.id, activeOrgId);
     isMember = role === "MEMBER";
     isOwner = role === "OWNER";
+    timeBasedShiftsOnly = await isTimeBasedShiftsOnly(session.user.id, activeOrgId, role);
   }
 
   // ログインユーザーの未読通知数を取得
@@ -81,6 +85,7 @@ export default async function AppLayout({
         isOwner={isOwner}
         staffTerm={staffTerm}
         showDailyReports={showDailyReports}
+        timeBasedShiftsOnly={timeBasedShiftsOnly}
       />
       <div className="flex flex-col flex-1 overflow-hidden">
         <AppHeader

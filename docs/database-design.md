@@ -23,6 +23,7 @@
 | CorrectionRequest | 修正申請 |
 | ClosingPeriod | 締め期間 |
 | Notification | Web通知 |
+| ShiftTimeAvailability | 入れる時間（時刻で組む店のキャストが日ごとに出す。1キャスト1店舗1営業日1行。requirements 3.11） |
 | AttendanceAnomalyNotice | 勤怠の異常を本人に知らせた記録（二重送信防止。requirements 3.10.1） |
 | AuditLog | 監査ログ |
 | ApiKey | APIキー |
@@ -85,6 +86,7 @@ allowMultipleClockIns Boolean @default(false) // 退勤後に同じ営業日で�
 requireDailyReport  Boolean @default(false) // 退勤のときに日報を書かせるか（VLL。2026-11-22）
 dailyReportProducts Json    @default("[]")  // 日報の「よく出る商品」[{name, price}]。専用の経路 updateDailyReportSettings でだけ変える
 dailyReportLocations Json   @default("[]")  // 日報ごとに1つ選ぶ店 [string]（VLL: 池袋 / 札幌）。2つ以上で選ばせる。同じく専用の経路でだけ変える
+timeBasedShifts Boolean @default(false) // 時刻で組む出演予定（星狼。2026-12-05。requirements 3.11）。オンの店は入れる時間を ShiftTimeAvailability に、出演予定を Shift（slotId null）に持つ
 isActive        Boolean  @default(true)
 createdAt       DateTime @default(now())
 updatedAt       DateTime @updatedAt
@@ -393,3 +395,25 @@ createdAt      DateTime @default(now())
 updatedAt      DateTime @updatedAt
 ```
 勤怠・スタッフ・組織の削除に合わせて消える（onDelete: Cascade）。NotificationType に `ATTENDANCE_ANOMALY_DETECTED` を追加。
+
+### ShiftTimeAvailability（`shift_time_availabilities`、2026-12-05 追加）
+
+時刻で組む出演予定（`Store.timeBasedShifts`。requirements 3.11）の店で、キャストが日ごとに出す「入れる時間」。
+
+```
+id             String           @id @default(cuid())
+organizationId String
+storeId        String
+staffId        String
+businessDate   String           // 営業日 YYYY-MM-DD
+type           AvailabilityType // AVAILABLE = startAt〜endAt に入れる / UNAVAILABLE = 入れない（提出のとき空欄だった日）
+startAt        DateTime?        // 30分単位。営業日の切替時刻〜翌切替時刻の中
+endAt          DateTime?
+note           String?
+@@unique([staffId, storeId, businessDate])   // 1日1区間
+@@index([storeId, businessDate])
+```
+
+- 行が無い日は「まだ出していない」
+- `shift_availabilities` を使わなかった理由: `slotId` が必須で、起動時の migrations.sql が `ALTER COLUMN "slotId" SET NOT NULL` を毎回流すため、null を許す変更が効かない。時間帯に縛られない希望は別の表にした
+- 出演予定そのものは `shifts`（`slotId` null・`startAt`/`endAt`）。公開後の取消は `CANCELLED`

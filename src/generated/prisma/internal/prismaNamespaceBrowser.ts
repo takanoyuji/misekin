@@ -71,6 +71,7 @@ export const ModelName = {
   CorrectionRequest: 'CorrectionRequest',
   TransportationChangeRequest: 'TransportationChangeRequest',
   ShiftAvailability: 'ShiftAvailability',
+  ShiftTimeAvailability: 'ShiftTimeAvailability',
   ShiftRequirement: 'ShiftRequirement',
   Shift: 'Shift',
   ShiftSlot: 'ShiftSlot',
@@ -203,6 +204,7 @@ export const StoreScalarFieldEnum = {
   requireDailyReport: 'requireDailyReport',
   dailyReportProducts: 'dailyReportProducts',
   dailyReportLocations: 'dailyReportLocations',
+  timeBasedShifts: 'timeBasedShifts',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -438,6 +440,23 @@ export const ShiftAvailabilityScalarFieldEnum = {
 } as const
 
 export type ShiftAvailabilityScalarFieldEnum = (typeof ShiftAvailabilityScalarFieldEnum)[keyof typeof ShiftAvailabilityScalarFieldEnum]
+
+
+export const ShiftTimeAvailabilityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  storeId: 'storeId',
+  staffId: 'staffId',
+  businessDate: 'businessDate',
+  type: 'type',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShiftTimeAvailabilityScalarFieldEnum = (typeof ShiftTimeAvailabilityScalarFieldEnum)[keyof typeof ShiftTimeAvailabilityScalarFieldEnum]
 
 
 export const ShiftRequirementScalarFieldEnum = {

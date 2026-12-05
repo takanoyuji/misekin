@@ -113,6 +113,7 @@ model Organization {
   notifications  Notification[]
   closingPeriods ClosingPeriod[]
   shiftAvailabilities ShiftAvailability[]
+  timeAvailabilities  ShiftTimeAvailability[]
   shiftRequirements   ShiftRequirement[]
   shifts              Shift[]
   shiftRules          ShiftRule[]
@@ -190,6 +191,12 @@ model Store {
   // 日報ごとに1つ選ぶ「どこの店の分か」（VLL: 池袋 / 札幌）。[string]。2つ以上で選ばせる。
   // 勤怠は店舗を分けず（キャストは遠隔で、どの店にも出られる）、日報だけを分けて集計する
   dailyReportLocations Json @default("[]")
+  // 時刻で組む出演予定（星狼。2026-12-05）。オンの店は、時間帯(ShiftSlot)ごとの希望ではなく
+  // キャストが日ごとに「入れる時間」（30分単位の開始〜終了）を出し、管理者がそれを見て
+  // 出演予定（Shift の startAt/endAt）を30分単位で組む。画面の言葉も「シフト」「出勤」を避けて
+  // 「入れる時間」「出演予定」にする（業務委託のため）。オフの店（既定）は従来どおり。
+  // 仕様: docs/requirements.md 3.11
+  timeBasedShifts Boolean @default(false)
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -206,6 +213,7 @@ model Store {
   closingPeriods   ClosingPeriod[]
   correctionRequests CorrectionRequest[]
   shiftAvailabilities ShiftAvailability[]
+  timeAvailabilities  ShiftTimeAvailability[]
   shiftRequirements   ShiftRequirement[]
   shifts              Shift[]
   shiftRules          ShiftRule[]
@@ -297,6 +305,7 @@ model Staff {
   auditLogs          AuditLog[]
   notifications      Notification[]
   shiftAvailabilities ShiftAvailability[]
+  timeAvailabilities ShiftTimeAvailability[]
   shifts             Shift[]
   dailyReports       DailyReport[]
   anomalyNotices     AttendanceAnomalyNotice[]
@@ -605,6 +614,34 @@ model ShiftAvailability {
   @@unique([staffId, storeId, businessDate, slotId])
   @@index([storeId, businessDate])
   @@map("shift_availabilities")
+}
+
+/// 入れる時間（Store.timeBasedShifts の店だけで使う。星狼 2026-12-05）。
+/// 時間帯(ShiftSlot)に紐づかないので ShiftAvailability（slotId 必須・起動時に NOT NULL を当て直す）とは別の表にした。
+/// 1キャスト・1店舗・1営業日に1件（1日1区間）。
+/// - AVAILABLE: startAt〜endAt に入れる（30分単位。営業日の切替時刻をまたがない）
+/// - UNAVAILABLE: その日は入れない（提出のときに空欄だった日。startAt/endAt は null）
+/// 行が無い日は「まだ出していない」。
+model ShiftTimeAvailability {
+  id             String           @id @default(cuid())
+  organizationId String
+  storeId        String
+  staffId        String
+  businessDate   String // 営業日 YYYY-MM-DD
+  type           AvailabilityType @default(AVAILABLE)
+  startAt        DateTime?
+  endAt          DateTime?
+  note           String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  store        Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  staff        Staff        @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, storeId, businessDate])
+  @@index([storeId, businessDate])
+  @@map("shift_time_availabilities")
 }
 
 enum AvailabilityType {

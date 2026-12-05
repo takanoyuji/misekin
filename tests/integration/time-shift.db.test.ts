@@ -1,0 +1,407 @@
+/**
+ * 時刻で組む出演予定（Store.timeBasedShifts。星狼）を実DBで通す。
+ * 自分用の店舗2つ（フラグあり / なし）・キャスト1人・APIキーを作り、終わったら消す。
+ *
+ * 実行には seed 済みの Postgres が要る（migrations.sql まで流したもの）:
+ *   DATABASE_URL=postgresql://... npx vitest run tests/integration
+ * DATABASE_URL が無ければ丸ごとスキップする。
+ */
+import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({ cookies: vi.fn() }));
+// jp-holiday.ts の import "server-only" は Next の外では解決できないので空にする
+vi.mock("server-only", () => ({}));
+
+import { NextRequest } from "next/server";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import {
+  fillTimeShiftsFromAvailability,
+  publishTimeShifts,
+  removeTimeShift,
+  submitTimeAvailability,
+  upsertTimeShift,
+} from "@/actions/time-shift";
+import { submitAvailability } from "@/actions/shift-availability";
+import { createShift, publishShifts } from "@/actions/shift";
+import { getBusinessDate } from "@/lib/business/business-day";
+import { generateApiKey } from "@/lib/api/api-key";
+import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
+import { GET as getShiftsApi } from "@/app/api/v1/shifts/route";
+
+const HAS_DB = Boolean(process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("johndoe"));
+
+const authMock = auth as unknown as ReturnType<typeof vi.fn>;
+const asUser = (id: string) => authMock.mockResolvedValue({ user: { id } });
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
+  const tag = `xl-test-${Date.now()}`;
+  let organizationId = "";
+  let adminUserId = "";
+  let castUserId = "";
+  let staffId = "";
+  let timeStoreId = "";
+  let slotStoreId = "";
+  let slotId = "";
+  let apiKeyRaw = "";
+  let unscopedKeyRaw = "";
+  let today = "";
+  let d1 = "";
+  let d2 = "";
+  let d3 = "";
+
+  beforeAll(async () => {
+    const admin = await db.user.findFirstOrThrow({ where: { email: "admin@example.com" } });
+    adminUserId = admin.id;
+    const member = await db.organizationMember.findFirstOrThrow({ where: { userId: admin.id } });
+    organizationId = member.organizationId;
+
+    const timeStore = await db.store.create({
+      data: { organizationId, name: `${tag}-星狼`, timeBasedShifts: true },
+    });
+    const slotStore = await db.store.create({
+      data: { organizationId, name: `${tag}-従来` },
+    });
+    timeStoreId = timeStore.id;
+    slotStoreId = slotStore.id;
+    const slot = await db.shiftSlot.create({
+      data: { organizationId, storeId: slotStoreId, name: "遅番", startTime: "19:00", endTime: "23:00" },
+    });
+    slotId = slot.id;
+
+    const castUser = await db.user.create({
+      data: { email: `${tag}@example.com`, name: "テストキャスト", emailVerified: new Date() },
+    });
+    castUserId = castUser.id;
+    await db.organizationMember.create({
+      data: { organizationId, userId: castUserId, role: "MEMBER" },
+    });
+    const staff = await db.staff.create({
+      data: {
+        organizationId,
+        userId: castUserId,
+        displayName: "テストキャスト",
+        email: `${tag}@example.com`,
+        employeeCode: `${tag}-C`,
+        status: "ACTIVE",
+      },
+    });
+    staffId = staff.id;
+    for (const storeId of [timeStoreId, slotStoreId]) {
+      await db.staffStore.create({
+        data: { staffId, storeId, startDate: new Date("2026-01-01T00:00:00Z") },
+      });
+    }
+
+    const k1 = generateApiKey();
+    apiKeyRaw = k1.rawKey;
+    await db.apiKey.create({
+      data: {
+        organizationId,
+        name: `${tag}-scoped`,
+        keyPrefix: k1.keyPrefix,
+        keyHash: k1.keyHash,
+        storeScope: [timeStoreId],
+        createdByUserId: adminUserId,
+      },
+    });
+    const k2 = generateApiKey();
+    unscopedKeyRaw = k2.rawKey;
+    await db.apiKey.create({
+      data: {
+        organizationId,
+        name: `${tag}-unscoped`,
+        keyPrefix: k2.keyPrefix,
+        keyHash: k2.keyHash,
+        createdByUserId: adminUserId,
+      },
+    });
+
+    today = getBusinessDate(new Date(), "Asia/Tokyo", 6, 0);
+    d1 = addDays(today, 1);
+    d2 = addDays(today, 2);
+    d3 = addDays(today, 3);
+  });
+
+  afterAll(async () => {
+    if (!organizationId) return;
+    const storeIds = [timeStoreId, slotStoreId].filter(Boolean);
+    await db.auditLog.deleteMany({ where: { OR: [{ storeId: { in: storeIds } }, { staffId }] } });
+    await db.apiKey.deleteMany({ where: { name: { startsWith: tag } } });
+    await db.store.deleteMany({ where: { id: { in: storeIds } } });
+    if (staffId) await db.staff.delete({ where: { id: staffId } });
+    if (castUserId) await db.user.delete({ where: { id: castUserId } });
+  });
+
+  // ------------------------------------------------------------
+  // キャスト: 入れる時間
+  // ------------------------------------------------------------
+
+  it("入れる時間を出す: 時刻のある日は AVAILABLE、空欄の日は UNAVAILABLE、日跨ぎもそのまま", async () => {
+    asUser(castUserId);
+    const r = await submitTimeAvailability({
+      storeId: timeStoreId,
+      days: [
+        { businessDate: d1, start: "18:00", end: "21:30" },
+        { businessDate: d2, start: null, end: null },
+        { businessDate: d3, start: "23:00", end: "02:00" },
+      ],
+    });
+    expect(r.error).toBeUndefined();
+    expect(r.savedCount).toBe(3);
+
+    const rows = await db.shiftTimeAvailability.findMany({
+      where: { staffId, storeId: timeStoreId },
+      orderBy: { businessDate: "asc" },
+    });
+    expect(rows.map((x) => x.type)).toEqual(["AVAILABLE", "UNAVAILABLE", "AVAILABLE"]);
+    expect(rows[0].endAt!.getTime() - rows[0].startAt!.getTime()).toBe(3.5 * 3600_000);
+    expect(rows[1].startAt).toBeNull();
+    // 23:00〜翌2:00 は3時間、終わりは営業日の翌日の日付
+    expect(rows[2].endAt!.getTime() - rows[2].startAt!.getTime()).toBe(3 * 3600_000);
+    expect(rows[2].endAt!.toISOString().slice(0, 10)).toBe(d3); // 翌2:00 JST = 当日 17:00 UTC
+
+    // 出し直しは上書き（行は増えない）
+    const again = await submitTimeAvailability({
+      storeId: timeStoreId,
+      days: [{ businessDate: d2, start: "19:00", end: "23:00" }],
+    });
+    expect(again.error).toBeUndefined();
+    expect(await db.shiftTimeAvailability.count({ where: { staffId, storeId: timeStoreId } })).toBe(3);
+    const d2row = await db.shiftTimeAvailability.findFirstOrThrow({
+      where: { staffId, storeId: timeStoreId, businessDate: d2 },
+    });
+    expect(d2row.type).toBe("AVAILABLE");
+  });
+
+  it("入れる時間: 30分単位でない・片方だけ・終わりが先・期間外は弾き、何も書かない", async () => {
+    asUser(castUserId);
+    const before = await db.shiftTimeAvailability.count({ where: { staffId } });
+    const bad = [
+      { businessDate: d1, start: "18:15", end: "21:30" },
+      { businessDate: d1, start: "18:00", end: null },
+      { businessDate: d1, start: "22:00", end: "21:00" },
+      { businessDate: addDays(today, -1), start: "18:00", end: "21:00" },
+      { businessDate: addDays(today, 70), start: "18:00", end: "21:00" },
+    ];
+    for (const day of bad) {
+      const r = await submitTimeAvailability({ storeId: timeStoreId, days: [day] });
+      expect(r.error, JSON.stringify(day)).toBeTruthy();
+    }
+    expect(await db.shiftTimeAvailability.count({ where: { staffId } })).toBe(before);
+  });
+
+  it("フラグの無い店では入れる時間を出せず、従来の時間帯ごとの希望はそのまま出せる", async () => {
+    asUser(castUserId);
+    const r = await submitTimeAvailability({
+      storeId: slotStoreId,
+      days: [{ businessDate: d1, start: "18:00", end: "21:00" }],
+    });
+    expect(r.error).toBe("この店舗では使えません");
+    expect(await db.shiftTimeAvailability.count({ where: { storeId: slotStoreId } })).toBe(0);
+
+    const legacy = await submitAvailability({
+      storeId: slotStoreId,
+      slotId,
+      businessDate: d1,
+      type: "PREFERRED",
+    });
+    expect(legacy.error).toBeUndefined();
+    expect(
+      await db.shiftAvailability.count({ where: { storeId: slotStoreId, staffId, slotId } })
+    ).toBe(1);
+  });
+
+  // ------------------------------------------------------------
+  // 管理者: 出演予定
+  // ------------------------------------------------------------
+
+  it("入れる時間どおりに下書きを作る: AVAILABLE の日だけ・既にある日は触らない", async () => {
+    asUser(adminUserId);
+    const r = await fillTimeShiftsFromAvailability(organizationId, {
+      storeId: timeStoreId,
+      from: d1,
+      to: d3,
+    });
+    expect(r.error).toBeUndefined();
+    expect(r.createdCount).toBe(3); // d1 18:00-21:30 / d2 19:00-23:00 / d3 23:00-翌2:00
+
+    const again = await fillTimeShiftsFromAvailability(organizationId, {
+      storeId: timeStoreId,
+      from: d1,
+      to: d3,
+    });
+    expect(again.createdCount).toBe(0);
+    expect(again.skippedCount).toBe(3);
+
+    const shifts = await db.shift.findMany({
+      where: { storeId: timeStoreId, staffId },
+      orderBy: { businessDate: "asc" },
+    });
+    expect(shifts.map((s) => s.status)).toEqual(["DRAFT", "DRAFT", "DRAFT"]);
+    expect(shifts.every((s) => s.slotId === null)).toBe(true);
+  });
+
+  it("出演予定を30分単位で直す・作る。下書きの間は変更回数を数えない", async () => {
+    asUser(adminUserId);
+    const r = await upsertTimeShift(organizationId, {
+      storeId: timeStoreId,
+      staffId,
+      businessDate: d1,
+      start: "18:30",
+      end: "21:30",
+    });
+    expect(r.error).toBeUndefined();
+    const s = await db.shift.findFirstOrThrow({ where: { storeId: timeStoreId, staffId, businessDate: d1 } });
+    expect(s.endAt.getTime() - s.startAt.getTime()).toBe(3 * 3600_000);
+    expect(s.revisionCount).toBe(0);
+    expect(await db.shift.count({ where: { storeId: timeStoreId, staffId, businessDate: d1 } })).toBe(1);
+
+    const bad = await upsertTimeShift(organizationId, {
+      storeId: timeStoreId,
+      staffId,
+      businessDate: d1,
+      start: "18:00",
+      end: "21:45",
+    });
+    expect(bad.error).toBeTruthy();
+  });
+
+  it("フラグの無い店では出演予定を作れない", async () => {
+    asUser(adminUserId);
+    const r = await upsertTimeShift(organizationId, {
+      storeId: slotStoreId,
+      staffId,
+      businessDate: d1,
+      start: "18:00",
+      end: "21:00",
+    });
+    expect(r.error).toBe("この店舗では使えません");
+    const p = await publishTimeShifts(organizationId, { storeId: slotStoreId, from: d1, to: d3 });
+    expect(p.error).toBe("この店舗では使えません");
+  });
+
+  it("公開 → API に出る。公開後に直すと変更回数を数え、消すと取消になって API から消える", async () => {
+    asUser(adminUserId);
+    const p = await publishTimeShifts(organizationId, { storeId: timeStoreId, from: d1, to: d3 });
+    expect(p.error).toBeUndefined();
+    expect(p.publishedCount).toBe(3);
+
+    const call = async (query: string, key = apiKeyRaw) =>
+      getShiftsApi(
+        new NextRequest(`http://localhost/api/v1/shifts?${query}`, {
+          headers: key ? { Authorization: `Bearer ${key}` } : {},
+        })
+      );
+
+    let res = await call(`from=${d1}&to=${d3}`);
+    expect(res.status).toBe(200);
+    let body = await res.json();
+    expect(body.data).toHaveLength(3);
+    expect(body.data[0]).toMatchObject({
+      storeId: timeStoreId,
+      staffId,
+      staffEmployeeCode: `${tag}-C`,
+      businessDate: d1,
+      startTime: "18:30",
+      endTime: "21:30",
+      label: "18:30〜21:30",
+      revisionCount: 0,
+    });
+    expect(body.data[2].label).toBe("23:00〜翌2:00");
+
+    // 公開後の変更
+    const u = await upsertTimeShift(organizationId, {
+      storeId: timeStoreId,
+      staffId,
+      businessDate: d2,
+      start: "19:00",
+      end: "22:00",
+    });
+    expect(u.error).toBeUndefined();
+    const s2 = await db.shift.findFirstOrThrow({ where: { storeId: timeStoreId, staffId, businessDate: d2 } });
+    expect(s2.status).toBe("PUBLISHED");
+    expect(s2.revisionCount).toBe(1);
+    expect(
+      await db.auditLog.count({ where: { targetId: s2.id, reason: "公開済みの出演予定の変更" } })
+    ).toBe(1);
+
+    // 公開後の取消
+    const s3 = await db.shift.findFirstOrThrow({ where: { storeId: timeStoreId, staffId, businessDate: d3 } });
+    const rm = await removeTimeShift(organizationId, s3.id);
+    expect(rm.error).toBeUndefined();
+    const s3after = await db.shift.findUniqueOrThrow({ where: { id: s3.id } });
+    expect(s3after.status).toBe("CANCELLED");
+    expect(s3after.revisionCount).toBe(1);
+
+    res = await call(`from=${d1}&to=${d3}&employeeCode=${encodeURIComponent(`${tag}-C`)}`);
+    body = await res.json();
+    expect(body.data.map((x: { businessDate: string }) => x.businessDate)).toEqual([d1, d2]);
+    expect(body.data[1].label).toBe("19:00〜22:00");
+    expect(body.data[1].revisionCount).toBe(1);
+
+    // 取消のあとに作り直すと新しい下書きになる（公開するまで API には出ない）
+    const re = await upsertTimeShift(organizationId, {
+      storeId: timeStoreId,
+      staffId,
+      businessDate: d3,
+      start: "20:00",
+      end: "23:00",
+    });
+    expect(re.error).toBeUndefined();
+    res = await call(`from=${d3}&to=${d3}`);
+    expect((await res.json()).data).toHaveLength(0);
+  });
+
+  it("API: キーなし 401 / スコープ外 403 / フラグの無い店 404 / 従来の店のシフトは返さない", async () => {
+    const call = (query: string, key?: string) =>
+      getShiftsApi(
+        new NextRequest(`http://localhost/api/v1/shifts?${query}`, {
+          headers: key ? { Authorization: `Bearer ${key}` } : {},
+        })
+      );
+    expect((await call(`from=${d1}&to=${d3}`)).status).toBe(401);
+    expect((await call(`storeId=${slotStoreId}`, apiKeyRaw)).status).toBe(403);
+    expect((await call(`storeId=${slotStoreId}`, unscopedKeyRaw)).status).toBe(404);
+    expect((await call(`from=${d3}&to=${d1}`, apiKeyRaw)).status).toBe(400);
+    expect((await call(`from=${d1}&to=${addDays(d1, 120)}`, apiKeyRaw)).status).toBe(400);
+
+    // 従来の店で公開したシフトは、スコープ無しのキーでも返らない
+    asUser(adminUserId);
+    const c = await createShift(organizationId, {
+      storeId: slotStoreId,
+      slotId,
+      staffId,
+      businessDate: d1,
+    });
+    expect(c.error).toBeUndefined();
+    await publishShifts(organizationId, slotStoreId, d1, d1);
+    const res = await call(`from=${d1}&to=${d3}`, unscopedKeyRaw);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data.every((x: { storeId: string }) => x.storeId !== slotStoreId)).toBe(true);
+  });
+
+  it("メニューの言葉: フラグの店だけに所属するキャストは true、従来の店も持つと false", async () => {
+    expect(await isTimeBasedShiftsOnly(castUserId, organizationId, "MEMBER")).toBe(false);
+    await db.staffStore.updateMany({
+      where: { staffId, storeId: slotStoreId },
+      data: { isActive: false },
+    });
+    expect(await isTimeBasedShiftsOnly(castUserId, organizationId, "MEMBER")).toBe(true);
+    // OWNER は組織の全店を見る（seed の店はフラグ無し）ので false
+    expect(await isTimeBasedShiftsOnly(adminUserId, organizationId, "OWNER")).toBe(false);
+    await db.staffStore.updateMany({
+      where: { staffId, storeId: slotStoreId },
+      data: { isActive: true },
+    });
+  });
+});

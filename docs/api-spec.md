@@ -108,6 +108,11 @@ POST   /api/v1/attendance          勤怠作成（書き込み権限必須）
 PATCH  /api/v1/attendance/:id      勤怠更新（書き込み権限必須）
 ```
 
+### 出演予定（時刻で組む店。2026-12-05）
+```
+GET    /api/v1/shifts              公開済みの出演予定一覧（読み取りのみ）
+```
+
 ### 打刻イベント
 ```
 GET    /api/v1/attendance-events   打刻イベント一覧
@@ -186,6 +191,53 @@ Authorization: Bearer mk_live_xxxx
   "pagination": { ... }
 }
 ```
+
+### GET /api/v1/shifts
+
+公開済みの出演予定（requirements 3.11）。星狼HP（concafe-app）のマイページの「出演予定」に使う。実装 `src/app/api/v1/shifts/route.ts`。
+
+- 認証: 他と同じ APIキー（`Authorization: Bearer mk_live_...`）。店舗スコープ付きのキーはスコープ内の店だけ。星狼は給与連携と同じキー `xinglang-salary`（星狼3店スコープ）でそのまま読める
+- 返すもの: `Store.timeBasedShifts` がオンの店の `PUBLISHED` だけ。下書き・取消・オフの店（VLL など）のシフトは返さない
+- 並び: 営業日 → 開始時刻の昇順
+
+| クエリ | 既定 | 説明 |
+|---|---|---|
+| `storeId` | （スコープ内の全店） | 店を絞る。スコープ外は 403、オフの店は 404 |
+| `from` / `to` | 今日（営業日）〜 from+31日 | 営業日 `YYYY-MM-DD`（両端を含む）。93日まで。逆順・超過は 400 |
+| `employeeCode` | — | みせ勤の社員コードで絞る（= concafe の `Cast.castCode`。給与連携と同じ名寄せ） |
+| `staffId` | — | みせ勤のスタッフIDで絞る |
+| `page` / `limit` | 1 / 100 | limit は200まで |
+
+```json
+// GET /api/v1/shifts?storeId=cmt89659v001n09o9pbn1pwew&from=2026-12-01&to=2026-12-31&employeeCode=C0012
+{
+  "data": [
+    {
+      "id": "cm...",
+      "storeId": "cmt89659v001n09o9pbn1pwew",
+      "storeName": "星狼東京",
+      "staffId": "cm...",
+      "staffName": "すかいぶるぅ",
+      "staffEmployeeCode": "C0012",
+      "businessDate": "2026-12-10",
+      "startAt": "2026-12-10T14:00:00.000Z",
+      "endAt": "2026-12-10T17:00:00.000Z",
+      "startTime": "23:00",
+      "endTime": "02:00",
+      "label": "23:00〜翌2:00",
+      "publishedAt": "2026-12-06T03:00:00.000Z",
+      "revisionCount": 0,
+      "updatedAt": "2026-12-06T03:00:00.000Z"
+    }
+  ],
+  "range": { "from": "2026-12-01", "to": "2026-12-31" },
+  "pagination": { "total": 1, "page": 1, "limit": 100, "hasNextPage": false }
+}
+```
+
+- `startTime` / `endTime` は店舗のタイムゾーンの時刻。`endTime` が `startTime` 以下なら翌日（`label` に「翌」が付く）。日付が要るときは `startAt` / `endAt`（UTC）を使う
+- `revisionCount` は公開後に直した・取り消した回数。公開後に取り消した予定はこの API から消える（差分を取る側は、前回あって今回ない id を取消として扱う）
+- 呼ぶたびに `api_access_logs` に1行残り、キーの `lastUsedAt` が更新される
 
 ## 8. OpenAPI仕様
 

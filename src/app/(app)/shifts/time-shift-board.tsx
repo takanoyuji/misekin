@@ -1,0 +1,492 @@
+"use client";
+
+/**
+ * 出演予定の表（日×キャスト）。セルを押すと、その日のそのキャストの出演予定を30分単位で作る・直す・消す。
+ * 仕様: docs/requirements.md 3.11
+ */
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Loader2, Send, Wand2, X } from "lucide-react";
+
+import {
+  fillTimeShiftsFromAvailability,
+  publishTimeShifts,
+  removeTimeShift,
+  upsertTimeShift,
+} from "@/actions/time-shift";
+import {
+  formatBusinessRange,
+  timeOptions,
+  type DayChange,
+} from "@/lib/business/time-shift";
+
+interface DayLabel {
+  date: string;
+  label: string;
+  isHoliday: boolean;
+}
+interface Cast {
+  id: string;
+  displayName: string;
+}
+interface Availability {
+  staffId: string;
+  businessDate: string;
+  type: "AVAILABLE" | "UNAVAILABLE" | "PREFERRED";
+  start: string | null;
+  end: string | null;
+}
+interface ShiftCell {
+  id: string;
+  staffId: string;
+  businessDate: string;
+  start: string;
+  end: string;
+  status: "DRAFT" | "PUBLISHED";
+  revisionCount: number;
+}
+
+interface Props {
+  organizationId: string;
+  storeId: string;
+  from: string;
+  to: string;
+  today: string;
+  dayChange: DayChange;
+  days: DayLabel[];
+  casts: Cast[];
+  availabilities: Availability[];
+  shifts: ShiftCell[];
+}
+
+interface Editing {
+  cast: Cast;
+  day: DayLabel;
+  availability: Availability | undefined;
+  shift: ShiftCell | undefined;
+}
+
+const selectCls =
+  "h-10 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export function TimeShiftBoard(props: Props) {
+  const { organizationId, storeId, from, to, dayChange, days, casts, availabilities, shifts } =
+    props;
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
+
+  const availAt = useMemo(
+    () => new Map(availabilities.map((a) => [`${a.staffId}:${a.businessDate}`, a])),
+    [availabilities]
+  );
+  const shiftAt = useMemo(
+    () => new Map(shifts.map((s) => [`${s.staffId}:${s.businessDate}`, s])),
+    [shifts]
+  );
+
+  const draftCount = shifts.filter((s) => s.status === "DRAFT").length;
+  const publishedCount = shifts.filter((s) => s.status === "PUBLISHED").length;
+  const revisions = shifts.reduce((n, s) => n + s.revisionCount, 0);
+  const submittedCasts = new Set(availabilities.map((a) => a.staffId));
+  const fillable = availabilities.filter(
+    (a) =>
+      a.type !== "UNAVAILABLE" &&
+      a.start &&
+      a.end &&
+      !shiftAt.has(`${a.staffId}:${a.businessDate}`) &&
+      casts.some((c) => c.id === a.staffId)
+  ).length;
+
+  function run(
+    confirmText: string | null,
+    fn: () => Promise<{ error?: string; ok?: string }>
+  ) {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setMessage(null);
+    startTransition(async () => {
+      const r = await fn();
+      if (r.error) setMessage({ kind: "error", text: r.error });
+      else if (r.ok) setMessage({ kind: "ok", text: r.ok });
+      router.refresh();
+    });
+  }
+
+  function fill() {
+    run(
+      `入れる時間をそのまま出演予定（下書き）にします。すでに予定がある日はそのままです。\n対象 ${fillable}件`,
+      async () => {
+        const r = await fillTimeShiftsFromAvailability(organizationId, { storeId, from, to });
+        return r.error
+          ? { error: r.error }
+          : { ok: `下書きを${r.createdCount ?? 0}件作りました` };
+      }
+    );
+  }
+
+  function publish() {
+    run(
+      `下書き ${draftCount}件を公開します。公開するとキャストの画面に出ます。`,
+      async () => {
+        const r = await publishTimeShifts(organizationId, { storeId, from, to });
+        return r.error ? { error: r.error } : { ok: `${r.publishedCount ?? 0}件を公開しました` };
+      }
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-5 py-4 text-sm shadow-sm">
+        <span>
+          入れる時間を出した人{" "}
+          <strong className="font-numeric">
+            {submittedCasts.size} / {casts.length}
+          </strong>
+        </span>
+        <span>
+          下書き <strong className="font-numeric">{draftCount}</strong>
+        </span>
+        <span>
+          公開済み <strong className="font-numeric">{publishedCount}</strong>
+        </span>
+        <span title="公開後に時刻を直した・取り消した回数">
+          公開後の変更 <strong className="font-numeric">{revisions}</strong>
+        </span>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={fill}
+            disabled={isPending || fillable === 0}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
+          >
+            <Wand2 className="size-4" aria-hidden="true" />
+            入れる時間どおりに下書きを作る（{fillable}）
+          </button>
+          <button
+            type="button"
+            onClick={publish}
+            disabled={isPending || draftCount === 0}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+          >
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="size-4" aria-hidden="true" />
+            )}
+            公開する（{draftCount}）
+          </button>
+        </div>
+      </div>
+
+      {message && (
+        <p
+          role={message.kind === "error" ? "alert" : "status"}
+          className={`text-sm ${message.kind === "error" ? "text-destructive" : "text-green-700"}`}
+        >
+          {message.text}
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-3 rounded-sm border border-green-300 bg-green-50" />
+          入れる時間
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-3 rounded-sm border border-dashed border-amber-500 bg-amber-50" />
+          出演予定（下書き）
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-3 rounded-sm bg-blue-600" />
+          出演予定（公開済み）
+        </span>
+      </div>
+
+      {casts.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          この店舗に所属しているキャストがいません。
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+          <table className="w-full border-collapse text-xs" data-testid="time-shift-table">
+            <thead>
+              <tr className="bg-muted/50">
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 min-w-[5.5rem] border-b border-border bg-muted px-2 py-2 text-left font-medium"
+                >
+                  日付
+                </th>
+                {casts.map((c) => (
+                  <th
+                    key={c.id}
+                    scope="col"
+                    className="min-w-[6.5rem] border-b border-l border-border px-2 py-2 text-left font-medium"
+                  >
+                    {c.displayName}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {days.map((d) => (
+                <tr key={d.date} className={d.date === props.today ? "bg-primary/5" : ""}>
+                  <th
+                    scope="row"
+                    className={`sticky left-0 z-10 border-b border-border bg-card px-2 py-1.5 text-left font-medium ${
+                      d.isHoliday || d.label.includes("日)")
+                        ? "text-red-600"
+                        : d.label.includes("土)")
+                          ? "text-blue-600"
+                          : ""
+                    }`}
+                  >
+                    {d.label}
+                  </th>
+                  {casts.map((c) => {
+                    const a = availAt.get(`${c.id}:${d.date}`);
+                    const s = shiftAt.get(`${c.id}:${d.date}`);
+                    return (
+                      <td key={c.id} className="border-b border-l border-border p-0 align-top">
+                        <button
+                          type="button"
+                          onClick={() => setEditing({ cast: c, day: d, availability: a, shift: s })}
+                          aria-label={`${d.label} ${c.displayName} の出演予定を編集`}
+                          className="flex min-h-12 w-full flex-col items-start gap-1 px-1.5 py-1.5 text-left hover:bg-muted/60"
+                        >
+                          {a ? (
+                            a.type === "UNAVAILABLE" || !a.start || !a.end ? (
+                              <span className="text-muted-foreground">入れない</span>
+                            ) : (
+                              <span className="rounded-sm border border-green-300 bg-green-50 px-1 font-numeric text-green-800">
+                                {formatBusinessRange(a.start, a.end, dayChange)}
+                              </span>
+                            )
+                          ) : null}
+                          {s && (
+                            <span
+                              className={`rounded-sm px-1 font-numeric font-medium ${
+                                s.status === "PUBLISHED"
+                                  ? "bg-blue-600 text-white"
+                                  : "border border-dashed border-amber-500 bg-amber-50 text-amber-900"
+                              }`}
+                              data-status={s.status}
+                            >
+                              {formatBusinessRange(s.start, s.end, dayChange)}
+                            </span>
+                          )}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <ShiftDialog
+        key={editing ? `${editing.cast.id}:${editing.day.date}:${editing.shift?.id ?? ""}` : "none"}
+        organizationId={organizationId}
+        storeId={storeId}
+        dayChange={dayChange}
+        editing={editing}
+        onClose={() => setEditing(null)}
+      />
+    </div>
+  );
+}
+
+function ShiftDialog({
+  organizationId,
+  storeId,
+  dayChange,
+  editing,
+  onClose,
+}: {
+  organizationId: string;
+  storeId: string;
+  dayChange: DayChange;
+  editing: Editing | null;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const avail =
+    editing?.availability && editing.availability.type !== "UNAVAILABLE"
+      ? editing.availability
+      : undefined;
+  const [start, setStart] = useState(editing?.shift?.start ?? avail?.start ?? "");
+  const [end, setEnd] = useState(editing?.shift?.end ?? avail?.end ?? "");
+
+  const startOptions = useMemo(() => timeOptions(dayChange, "start"), [dayChange]);
+  const endOptions = useMemo(() => timeOptions(dayChange, "end"), [dayChange]);
+
+  if (!editing) return null;
+  const { cast, day, shift } = editing;
+
+  function save() {
+    if (!start || !end) {
+      setError("始まりと終わりを選んでください");
+      return;
+    }
+    setError(null);
+    startTransition(async () => {
+      const r = await upsertTimeShift(organizationId, {
+        storeId,
+        staffId: cast.id,
+        businessDate: day.date,
+        start,
+        end,
+      });
+      if (r.error) {
+        setError(r.error);
+        return;
+      }
+      router.refresh();
+      onClose();
+    });
+  }
+
+  function remove() {
+    if (!shift) return;
+    if (
+      shift.status === "PUBLISHED" &&
+      !window.confirm("公開済みの出演予定を取り消します。キャストの画面から消えます。")
+    )
+      return;
+    setError(null);
+    startTransition(async () => {
+      const r = await removeTimeShift(organizationId, shift.id);
+      if (r.error) {
+        setError(r.error);
+        return;
+      }
+      router.refresh();
+      onClose();
+    });
+  }
+
+  return (
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-5 shadow-lg focus:outline-none">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <Dialog.Title className="text-base font-semibold">
+                {cast.displayName}
+              </Dialog.Title>
+              <Dialog.Description className="text-sm text-muted-foreground">
+                {day.label} の出演予定
+                {shift && (shift.status === "PUBLISHED" ? "（公開済み）" : "（下書き）")}
+              </Dialog.Description>
+            </div>
+            <Dialog.Close
+              aria-label="閉じる"
+              className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+
+          <p className="mt-4 text-sm">
+            入れる時間:{" "}
+            {editing.availability ? (
+              avail?.start && avail.end ? (
+                <span className="font-numeric font-medium text-green-800">
+                  {formatBusinessRange(avail.start, avail.end, dayChange)}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">入れない</span>
+              )
+            ) : (
+              <span className="text-muted-foreground">まだ出していない</span>
+            )}
+          </p>
+
+          <div className="mt-3 flex items-center gap-2">
+            <select
+              aria-label="始まり"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              className={selectCls}
+            >
+              <option value="">—</option>
+              {startOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-sm text-muted-foreground">〜</span>
+            <select
+              aria-label="終わり"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              className={selectCls}
+            >
+              <option value="">—</option>
+              {endOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {avail?.start && avail.end && (
+            <button
+              type="button"
+              onClick={() => {
+                setStart(avail.start!);
+                setEnd(avail.end!);
+              }}
+              className="mt-2 text-xs text-primary underline underline-offset-2"
+            >
+              入れる時間と同じにする
+            </button>
+          )}
+          {shift?.status === "PUBLISHED" && (
+            <p className="mt-3 text-xs text-amber-800">
+              公開済みです。直すと「公開後の変更」に数えます。
+            </p>
+          )}
+
+          {error && (
+            <p className="mt-3 text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-5 flex items-center justify-between gap-2">
+            {shift ? (
+              <button
+                type="button"
+                onClick={remove}
+                disabled={isPending}
+                className="inline-flex min-h-9 items-center rounded-md border border-red-300 px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+              >
+                {shift.status === "PUBLISHED" ? "取り消す" : "消す"}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              onClick={save}
+              disabled={isPending}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            >
+              {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              保存
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

@@ -119,6 +119,16 @@ export type TransportationChangeRequest = Prisma.TransportationChangeRequestMode
  */
 export type ShiftAvailability = Prisma.ShiftAvailabilityModel
 /**
+ * Model ShiftTimeAvailability
+ * 入れる時間（Store.timeBasedShifts の店だけで使う。星狼 2026-12-05）。
+ * 時間帯(ShiftSlot)に紐づかないので ShiftAvailability（slotId 必須・起動時に NOT NULL を当て直す）とは別の表にした。
+ * 1キャスト・1店舗・1営業日に1件（1日1区間）。
+ * - AVAILABLE: startAt〜endAt に入れる（30分単位。営業日の切替時刻をまたがない）
+ * - UNAVAILABLE: その日は入れない（提出のときに空欄だった日。startAt/endAt は null）
+ * 行が無い日は「まだ出していない」。
+ */
+export type ShiftTimeAvailability = Prisma.ShiftTimeAvailabilityModel
+/**
  * Model ShiftRequirement
  * 店舗・営業日ごとの必要人数（充足率の分母）
  */

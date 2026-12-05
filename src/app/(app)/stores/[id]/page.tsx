@@ -127,6 +127,7 @@ export default async function StoreDetailPage({ params }: PageProps) {
                   category: store.category,
                   maxStaffPerSlot: store.maxStaffPerSlot,
                   allowMultipleClockIns: store.allowMultipleClockIns,
+                  timeBasedShifts: store.timeBasedShifts,
                   isActive: store.isActive,
                 }}
                 organizationId={orgId}

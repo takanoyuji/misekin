@@ -17,6 +17,7 @@ interface StoreEditFormProps {
     category: string;
     maxStaffPerSlot: number;
     allowMultipleClockIns: boolean;
+    timeBasedShifts: boolean;
     isActive: boolean;
   };
   organizationId: string;
@@ -43,6 +44,7 @@ export function StoreEditForm({ store, organizationId }: StoreEditFormProps) {
       dayChangeMinute: parseInt(formData.get("dayChangeMinute") as string, 10),
       maxStaffPerSlot: parseInt(formData.get("maxStaffPerSlot") as string, 10),
       allowMultipleClockIns: formData.get("allowMultipleClockIns") === "on",
+      timeBasedShifts: formData.get("timeBasedShifts") === "on",
       category: formData.get("category") as
         | "CONCAFE"
         | "MAID_CAFE"
@@ -236,6 +238,22 @@ export function StoreEditForm({ store, organizationId }: StoreEditFormProps) {
         </label>
         <p className="text-xs text-muted-foreground">
           退勤したあと、同じ営業日にもう一度出勤すると別の勤務として記録します（例: 店舗勤務のあとの在宅での配信）。時間帯が重なる勤務は登録できません。交通費はその日の最初の勤務にだけ付きます。
+        </p>
+      </div>
+
+      {/* 時刻で組む出演予定（星狼） */}
+      <div className="space-y-1">
+        <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+          <input
+            name="timeBasedShifts"
+            type="checkbox"
+            defaultChecked={store.timeBasedShifts}
+            className="size-4 rounded border-input"
+          />
+          入れる時間を時刻で出してもらい、出演予定を時刻で組む
+        </label>
+        <p className="text-xs text-muted-foreground">
+          時間帯（早番・遅番など）ごとの希望の代わりに、キャストが日ごとに入れる時間（30分単位）を出し、店がそれを見て出演予定を組みます。画面の言葉も「シフト」ではなく「入れる時間」「出演予定」になります（業務委託の店向け）。
         </p>
       </div>
 

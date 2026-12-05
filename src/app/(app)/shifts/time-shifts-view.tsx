@@ -1,0 +1,191 @@
+/**
+ * 出演予定づくり（Store.timeBasedShifts の店。星狼）。/shifts で選んだ店がこのモードのときに出す。
+ * キャストが出した「入れる時間」を日×キャストの表で見ながら、出演予定を30分単位で組んで公開する。
+ * 仕様: docs/requirements.md 3.11
+ */
+import Link from "next/link";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import { ja } from "date-fns/locale";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { db } from "@/lib/db";
+import { PageHeader } from "@/components/common/page-header";
+import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
+import { getBusinessDate } from "@/lib/business/business-day";
+import {
+  daysInPeriod,
+  getNextPeriod,
+  getPeriodContaining,
+} from "@/lib/business/shift-period";
+import { instantToTime } from "@/lib/business/time-shift";
+import { TimeShiftBoard } from "./time-shift-board";
+
+function addDaysStr(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export async function TimeShiftsView({
+  organizationId,
+  stores,
+  storeId,
+  periodParam,
+}: {
+  organizationId: string;
+  stores: { id: string; name: string }[];
+  storeId: string;
+  periodParam?: string;
+}) {
+  const store = await db.store.findFirstOrThrow({
+    where: { id: storeId, organizationId },
+    select: {
+      id: true,
+      name: true,
+      timezone: true,
+      dayChangeHour: true,
+      dayChangeMinute: true,
+      shiftPeriodUnit: true,
+      shiftPeriodStartDay: true,
+    },
+  });
+  const tz = store.timezone;
+  const today = getBusinessDate(new Date(), tz, store.dayChangeHour, store.dayChangeMinute);
+  const anchor =
+    periodParam && /^\d{4}-\d{2}-\d{2}$/.test(periodParam) ? periodParam : today;
+  const period = getPeriodContaining(store.shiftPeriodUnit, store.shiftPeriodStartDay, anchor);
+  const prev = getPeriodContaining(
+    store.shiftPeriodUnit,
+    store.shiftPeriodStartDay,
+    addDaysStr(period.start, -1)
+  );
+  const next = getNextPeriod(store.shiftPeriodUnit, store.shiftPeriodStartDay, period);
+  const days = daysInPeriod(period);
+
+  const [staffStores, availabilities, shifts] = await Promise.all([
+    db.staffStore.findMany({
+      where: { storeId, isActive: true, staff: { organizationId, status: "ACTIVE" } },
+      orderBy: [{ isPrimary: "desc" }, { staff: { displayName: "asc" } }],
+      select: { staff: { select: { id: true, displayName: true } } },
+    }),
+    db.shiftTimeAvailability.findMany({
+      where: { storeId, businessDate: { gte: period.start, lte: period.end } },
+      select: { staffId: true, businessDate: true, type: true, startAt: true, endAt: true },
+    }),
+    db.shift.findMany({
+      where: {
+        storeId,
+        businessDate: { gte: period.start, lte: period.end },
+        status: { in: ["DRAFT", "PUBLISHED"] },
+      },
+      orderBy: { startAt: "asc" },
+      select: {
+        id: true,
+        staffId: true,
+        businessDate: true,
+        startAt: true,
+        endAt: true,
+        status: true,
+        revisionCount: true,
+      },
+    }),
+  ]);
+
+  const url = (next: { storeId?: string; period?: string }) => {
+    const sp = new URLSearchParams();
+    sp.set("storeId", next.storeId ?? storeId);
+    if (next.period ?? period.start) sp.set("period", next.period ?? period.start);
+    return `/shifts?${sp.toString()}`;
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="出演予定"
+        description="キャストが出した入れる時間を見ながら出演予定を組み、公開します。公開するとキャストの画面に出ます。"
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {stores.length > 1 ? (
+          <div className="flex flex-wrap gap-1">
+            {stores.map((s) => (
+              <Link
+                key={s.id}
+                href={`/shifts?storeId=${s.id}`}
+                className={`inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+                  s.id === storeId
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-background hover:bg-muted"
+                }`}
+              >
+                {s.name}
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <span className="text-sm font-medium">{store.name}</span>
+        )}
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={url({ period: prev.start })}
+            aria-label="前の期間"
+            className="inline-flex size-9 items-center justify-center rounded-md border border-border hover:bg-muted"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </Link>
+          <span className="text-sm font-medium">{period.label}</span>
+          <Link
+            href={url({ period: next.start })}
+            aria-label="次の期間"
+            className="inline-flex size-9 items-center justify-center rounded-md border border-border hover:bg-muted"
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+
+      <TimeShiftBoard
+        organizationId={organizationId}
+        storeId={storeId}
+        from={period.start}
+        to={period.end}
+        today={today}
+        dayChange={{
+          dayChangeHour: store.dayChangeHour,
+          dayChangeMinute: store.dayChangeMinute,
+        }}
+        days={days.map((d) => {
+          const isHoliday = isJapaneseHoliday(d);
+          return {
+            date: d,
+            label: format(
+              toZonedTime(new Date(`${d}T00:00:00`), tz),
+              isHoliday ? "M/d(E・祝)" : "M/d(E)",
+              { locale: ja }
+            ),
+            isHoliday,
+          };
+        })}
+        casts={staffStores.map((ss) => ss.staff)}
+        availabilities={availabilities.map((a) => ({
+          staffId: a.staffId,
+          businessDate: a.businessDate,
+          type: a.type,
+          start: a.startAt ? instantToTime(a.startAt, tz) : null,
+          end: a.endAt ? instantToTime(a.endAt, tz) : null,
+        }))}
+        shifts={shifts.map((s) => ({
+          id: s.id,
+          staffId: s.staffId,
+          businessDate: s.businessDate,
+          start: instantToTime(s.startAt, tz),
+          end: instantToTime(s.endAt, tz),
+          status: s.status as "DRAFT" | "PUBLISHED",
+          revisionCount: s.revisionCount,
+        }))}
+      />
+    </div>
+  );
+}

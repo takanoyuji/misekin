@@ -276,6 +276,7 @@ export type OrganizationWhereInput = {
   notifications?: Prisma.NotificationListRelationFilter
   closingPeriods?: Prisma.ClosingPeriodListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shiftRequirements?: Prisma.ShiftRequirementListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   shiftRules?: Prisma.ShiftRuleListRelationFilter
@@ -307,6 +308,7 @@ export type OrganizationOrderByWithRelationInput = {
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   closingPeriods?: Prisma.ClosingPeriodOrderByRelationAggregateInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityOrderByRelationAggregateInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityOrderByRelationAggregateInput
   shiftRequirements?: Prisma.ShiftRequirementOrderByRelationAggregateInput
   shifts?: Prisma.ShiftOrderByRelationAggregateInput
   shiftRules?: Prisma.ShiftRuleOrderByRelationAggregateInput
@@ -341,6 +343,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   notifications?: Prisma.NotificationListRelationFilter
   closingPeriods?: Prisma.ClosingPeriodListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shiftRequirements?: Prisma.ShiftRequirementListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   shiftRules?: Prisma.ShiftRuleListRelationFilter
@@ -408,6 +411,7 @@ export type OrganizationCreateInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -439,6 +443,7 @@ export type OrganizationUncheckedCreateInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -470,6 +475,7 @@ export type OrganizationUpdateInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -501,6 +507,7 @@ export type OrganizationUncheckedUpdateInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -685,6 +692,20 @@ export type OrganizationUpdateOneRequiredWithoutShiftAvailabilitiesNestedInput =
   upsert?: Prisma.OrganizationUpsertWithoutShiftAvailabilitiesInput
   connect?: Prisma.OrganizationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutShiftAvailabilitiesInput, Prisma.OrganizationUpdateWithoutShiftAvailabilitiesInput>, Prisma.OrganizationUncheckedUpdateWithoutShiftAvailabilitiesInput>
+}
+
+export type OrganizationCreateNestedOneWithoutTimeAvailabilitiesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutTimeAvailabilitiesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutTimeAvailabilitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutTimeAvailabilitiesInput
+  upsert?: Prisma.OrganizationUpsertWithoutTimeAvailabilitiesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutTimeAvailabilitiesInput, Prisma.OrganizationUpdateWithoutTimeAvailabilitiesInput>, Prisma.OrganizationUncheckedUpdateWithoutTimeAvailabilitiesInput>
 }
 
 export type OrganizationCreateNestedOneWithoutShiftRequirementsInput = {
@@ -888,6 +909,7 @@ export type OrganizationCreateWithoutMembersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -918,6 +940,7 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -964,6 +987,7 @@ export type OrganizationUpdateWithoutMembersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -994,6 +1018,7 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1024,6 +1049,7 @@ export type OrganizationCreateWithoutStoresInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -1054,6 +1080,7 @@ export type OrganizationUncheckedCreateWithoutStoresInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1100,6 +1127,7 @@ export type OrganizationUpdateWithoutStoresInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -1130,6 +1158,7 @@ export type OrganizationUncheckedUpdateWithoutStoresInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1160,6 +1189,7 @@ export type OrganizationCreateWithoutStaffInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -1190,6 +1220,7 @@ export type OrganizationUncheckedCreateWithoutStaffInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1236,6 +1267,7 @@ export type OrganizationUpdateWithoutStaffInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -1266,6 +1298,7 @@ export type OrganizationUncheckedUpdateWithoutStaffInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1296,6 +1329,7 @@ export type OrganizationCreateWithoutShiftAvailabilitiesInput = {
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -1326,6 +1360,7 @@ export type OrganizationUncheckedCreateWithoutShiftAvailabilitiesInput = {
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1372,6 +1407,7 @@ export type OrganizationUpdateWithoutShiftAvailabilitiesInput = {
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -1402,6 +1438,147 @@ export type OrganizationUncheckedUpdateWithoutShiftAvailabilitiesInput = {
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
+  shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesTxns?: Prisma.StoreSalesTxnUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesDaily?: Prisma.StoreSalesDailyUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutOrganizationNestedInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  name: string
+  timezone?: string
+  country?: string
+  dayChangeHour?: number
+  dayChangeMinute?: number
+  vertical?: $Enums.Vertical
+  staffTerm?: $Enums.StaffTerm
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  stores?: Prisma.StoreCreateNestedManyWithoutOrganizationInput
+  staff?: Prisma.StaffCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
+  closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
+  shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
+  shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutOrganizationInput
+  salesTxns?: Prisma.StoreSalesTxnCreateNestedManyWithoutOrganizationInput
+  salesDaily?: Prisma.StoreSalesDailyCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  dailyReports?: Prisma.DailyReportCreateNestedManyWithoutOrganizationInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  name: string
+  timezone?: string
+  country?: string
+  dayChangeHour?: number
+  dayChangeMinute?: number
+  vertical?: $Enums.Vertical
+  staffTerm?: $Enums.StaffTerm
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  stores?: Prisma.StoreUncheckedCreateNestedManyWithoutOrganizationInput
+  staff?: Prisma.StaffUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+  closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
+  shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutOrganizationInput
+  salesTxns?: Prisma.StoreSalesTxnUncheckedCreateNestedManyWithoutOrganizationInput
+  salesDaily?: Prisma.StoreSalesDailyUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutOrganizationInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutTimeAvailabilitiesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedCreateWithoutTimeAvailabilitiesInput>
+}
+
+export type OrganizationUpsertWithoutTimeAvailabilitiesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedUpdateWithoutTimeAvailabilitiesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedCreateWithoutTimeAvailabilitiesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutTimeAvailabilitiesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutTimeAvailabilitiesInput, Prisma.OrganizationUncheckedUpdateWithoutTimeAvailabilitiesInput>
+}
+
+export type OrganizationUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  dayChangeHour?: Prisma.IntFieldUpdateOperationsInput | number
+  dayChangeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  vertical?: Prisma.EnumVerticalFieldUpdateOperationsInput | $Enums.Vertical
+  staffTerm?: Prisma.EnumStaffTermFieldUpdateOperationsInput | $Enums.StaffTerm
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  stores?: Prisma.StoreUpdateManyWithoutOrganizationNestedInput
+  staff?: Prisma.StaffUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
+  closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
+  shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
+  shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutOrganizationNestedInput
+  salesTxns?: Prisma.StoreSalesTxnUpdateManyWithoutOrganizationNestedInput
+  salesDaily?: Prisma.StoreSalesDailyUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  dailyReports?: Prisma.DailyReportUpdateManyWithoutOrganizationNestedInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  dayChangeHour?: Prisma.IntFieldUpdateOperationsInput | number
+  dayChangeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  vertical?: Prisma.EnumVerticalFieldUpdateOperationsInput | $Enums.Vertical
+  staffTerm?: Prisma.EnumStaffTermFieldUpdateOperationsInput | $Enums.StaffTerm
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  stores?: Prisma.StoreUncheckedUpdateManyWithoutOrganizationNestedInput
+  staff?: Prisma.StaffUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1433,6 +1610,7 @@ export type OrganizationCreateWithoutShiftRequirementsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutOrganizationInput
@@ -1463,6 +1641,7 @@ export type OrganizationUncheckedCreateWithoutShiftRequirementsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1509,6 +1688,7 @@ export type OrganizationUpdateWithoutShiftRequirementsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutOrganizationNestedInput
@@ -1539,6 +1719,7 @@ export type OrganizationUncheckedUpdateWithoutShiftRequirementsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1569,6 +1750,7 @@ export type OrganizationCreateWithoutShiftsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutOrganizationInput
@@ -1599,6 +1781,7 @@ export type OrganizationUncheckedCreateWithoutShiftsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1645,6 +1828,7 @@ export type OrganizationUpdateWithoutShiftsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutOrganizationNestedInput
@@ -1675,6 +1859,7 @@ export type OrganizationUncheckedUpdateWithoutShiftsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1705,6 +1890,7 @@ export type OrganizationCreateWithoutShiftSlotsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -1735,6 +1921,7 @@ export type OrganizationUncheckedCreateWithoutShiftSlotsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1781,6 +1968,7 @@ export type OrganizationUpdateWithoutShiftSlotsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -1811,6 +1999,7 @@ export type OrganizationUncheckedUpdateWithoutShiftSlotsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1841,6 +2030,7 @@ export type OrganizationCreateWithoutShiftRulesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutOrganizationInput
@@ -1871,6 +2061,7 @@ export type OrganizationUncheckedCreateWithoutShiftRulesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1917,6 +2108,7 @@ export type OrganizationUpdateWithoutShiftRulesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutOrganizationNestedInput
@@ -1947,6 +2139,7 @@ export type OrganizationUncheckedUpdateWithoutShiftRulesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1976,6 +2169,7 @@ export type OrganizationCreateWithoutClosingPeriodsInput = {
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2006,6 +2200,7 @@ export type OrganizationUncheckedCreateWithoutClosingPeriodsInput = {
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2052,6 +2247,7 @@ export type OrganizationUpdateWithoutClosingPeriodsInput = {
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2082,6 +2278,7 @@ export type OrganizationUncheckedUpdateWithoutClosingPeriodsInput = {
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2112,6 +2309,7 @@ export type OrganizationCreateWithoutNotificationsInput = {
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2142,6 +2340,7 @@ export type OrganizationUncheckedCreateWithoutNotificationsInput = {
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2188,6 +2387,7 @@ export type OrganizationUpdateWithoutNotificationsInput = {
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2218,6 +2418,7 @@ export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2249,6 +2450,7 @@ export type OrganizationCreateWithoutAnomalyNoticesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2279,6 +2481,7 @@ export type OrganizationUncheckedCreateWithoutAnomalyNoticesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2325,6 +2528,7 @@ export type OrganizationUpdateWithoutAnomalyNoticesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2355,6 +2559,7 @@ export type OrganizationUncheckedUpdateWithoutAnomalyNoticesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2384,6 +2589,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2414,6 +2620,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2460,6 +2667,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2490,6 +2698,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2520,6 +2729,7 @@ export type OrganizationCreateWithoutApiKeysInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2550,6 +2760,7 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2596,6 +2807,7 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2626,6 +2838,7 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2657,6 +2870,7 @@ export type OrganizationCreateWithoutSalesTxnsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2687,6 +2901,7 @@ export type OrganizationUncheckedCreateWithoutSalesTxnsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2733,6 +2948,7 @@ export type OrganizationUpdateWithoutSalesTxnsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2763,6 +2979,7 @@ export type OrganizationUncheckedUpdateWithoutSalesTxnsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2793,6 +3010,7 @@ export type OrganizationCreateWithoutSalesDailyInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2823,6 +3041,7 @@ export type OrganizationUncheckedCreateWithoutSalesDailyInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2869,6 +3088,7 @@ export type OrganizationUpdateWithoutSalesDailyInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -2899,6 +3119,7 @@ export type OrganizationUncheckedUpdateWithoutSalesDailyInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2929,6 +3150,7 @@ export type OrganizationCreateWithoutCustomersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -2959,6 +3181,7 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3005,6 +3228,7 @@ export type OrganizationUpdateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -3035,6 +3259,7 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3065,6 +3290,7 @@ export type OrganizationCreateWithoutDailyReportsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutOrganizationInput
@@ -3095,6 +3321,7 @@ export type OrganizationUncheckedCreateWithoutDailyReportsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutOrganizationInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutOrganizationInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutOrganizationInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3141,6 +3368,7 @@ export type OrganizationUpdateWithoutDailyReportsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutOrganizationNestedInput
@@ -3171,6 +3399,7 @@ export type OrganizationUncheckedUpdateWithoutDailyReportsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutOrganizationNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3195,6 +3424,7 @@ export type OrganizationCountOutputType = {
   notifications: number
   closingPeriods: number
   shiftAvailabilities: number
+  timeAvailabilities: number
   shiftRequirements: number
   shifts: number
   shiftRules: number
@@ -3215,6 +3445,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   notifications?: boolean | OrganizationCountOutputTypeCountNotificationsArgs
   closingPeriods?: boolean | OrganizationCountOutputTypeCountClosingPeriodsArgs
   shiftAvailabilities?: boolean | OrganizationCountOutputTypeCountShiftAvailabilitiesArgs
+  timeAvailabilities?: boolean | OrganizationCountOutputTypeCountTimeAvailabilitiesArgs
   shiftRequirements?: boolean | OrganizationCountOutputTypeCountShiftRequirementsArgs
   shifts?: boolean | OrganizationCountOutputTypeCountShiftsArgs
   shiftRules?: boolean | OrganizationCountOutputTypeCountShiftRulesArgs
@@ -3290,6 +3521,13 @@ export type OrganizationCountOutputTypeCountClosingPeriodsArgs<ExtArgs extends r
  */
 export type OrganizationCountOutputTypeCountShiftAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ShiftAvailabilityWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountTimeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
 }
 
 /**
@@ -3376,6 +3614,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   closingPeriods?: boolean | Prisma.Organization$closingPeriodsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Organization$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Organization$timeAvailabilitiesArgs<ExtArgs>
   shiftRequirements?: boolean | Prisma.Organization$shiftRequirementsArgs<ExtArgs>
   shifts?: boolean | Prisma.Organization$shiftsArgs<ExtArgs>
   shiftRules?: boolean | Prisma.Organization$shiftRulesArgs<ExtArgs>
@@ -3440,6 +3679,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   notifications?: boolean | Prisma.Organization$notificationsArgs<ExtArgs>
   closingPeriods?: boolean | Prisma.Organization$closingPeriodsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Organization$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Organization$timeAvailabilitiesArgs<ExtArgs>
   shiftRequirements?: boolean | Prisma.Organization$shiftRequirementsArgs<ExtArgs>
   shifts?: boolean | Prisma.Organization$shiftsArgs<ExtArgs>
   shiftRules?: boolean | Prisma.Organization$shiftRulesArgs<ExtArgs>
@@ -3465,6 +3705,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     closingPeriods: Prisma.$ClosingPeriodPayload<ExtArgs>[]
     shiftAvailabilities: Prisma.$ShiftAvailabilityPayload<ExtArgs>[]
+    timeAvailabilities: Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>[]
     shiftRequirements: Prisma.$ShiftRequirementPayload<ExtArgs>[]
     shifts: Prisma.$ShiftPayload<ExtArgs>[]
     shiftRules: Prisma.$ShiftRulePayload<ExtArgs>[]
@@ -3889,6 +4130,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   notifications<T extends Prisma.Organization$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   closingPeriods<T extends Prisma.Organization$closingPeriodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$closingPeriodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClosingPeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftAvailabilities<T extends Prisma.Organization$shiftAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$shiftAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  timeAvailabilities<T extends Prisma.Organization$timeAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$timeAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftRequirements<T extends Prisma.Organization$shiftRequirementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$shiftRequirementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shifts<T extends Prisma.Organization$shiftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftRules<T extends Prisma.Organization$shiftRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$shiftRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4520,6 +4762,30 @@ export type Organization$shiftAvailabilitiesArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.ShiftAvailabilityScalarFieldEnum | Prisma.ShiftAvailabilityScalarFieldEnum[]
+}
+
+/**
+ * Organization.timeAvailabilities
+ */
+export type Organization$timeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShiftTimeAvailability
+   */
+  select?: Prisma.ShiftTimeAvailabilitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShiftTimeAvailability
+   */
+  omit?: Prisma.ShiftTimeAvailabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShiftTimeAvailabilityInclude<ExtArgs> | null
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
+  orderBy?: Prisma.ShiftTimeAvailabilityOrderByWithRelationInput | Prisma.ShiftTimeAvailabilityOrderByWithRelationInput[]
+  cursor?: Prisma.ShiftTimeAvailabilityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShiftTimeAvailabilityScalarFieldEnum | Prisma.ShiftTimeAvailabilityScalarFieldEnum[]
 }
 
 /**

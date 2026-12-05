@@ -55,6 +55,7 @@ export type StoreMinAggregateOutputType = {
   maxStaffPerSlot: number | null
   allowMultipleClockIns: boolean | null
   requireDailyReport: boolean | null
+  timeBasedShifts: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -75,6 +76,7 @@ export type StoreMaxAggregateOutputType = {
   maxStaffPerSlot: number | null
   allowMultipleClockIns: boolean | null
   requireDailyReport: boolean | null
+  timeBasedShifts: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -97,6 +99,7 @@ export type StoreCountAggregateOutputType = {
   requireDailyReport: number
   dailyReportProducts: number
   dailyReportLocations: number
+  timeBasedShifts: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -133,6 +136,7 @@ export type StoreMinAggregateInputType = {
   maxStaffPerSlot?: true
   allowMultipleClockIns?: true
   requireDailyReport?: true
+  timeBasedShifts?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -153,6 +157,7 @@ export type StoreMaxAggregateInputType = {
   maxStaffPerSlot?: true
   allowMultipleClockIns?: true
   requireDailyReport?: true
+  timeBasedShifts?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -175,6 +180,7 @@ export type StoreCountAggregateInputType = {
   requireDailyReport?: true
   dailyReportProducts?: true
   dailyReportLocations?: true
+  timeBasedShifts?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -284,6 +290,7 @@ export type StoreGroupByOutputType = {
   requireDailyReport: boolean
   dailyReportProducts: runtime.JsonValue
   dailyReportLocations: runtime.JsonValue
+  timeBasedShifts: boolean
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -329,6 +336,7 @@ export type StoreWhereInput = {
   requireDailyReport?: Prisma.BoolFilter<"Store"> | boolean
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
+  timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -344,6 +352,7 @@ export type StoreWhereInput = {
   closingPeriods?: Prisma.ClosingPeriodListRelationFilter
   correctionRequests?: Prisma.CorrectionRequestListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shiftRequirements?: Prisma.ShiftRequirementListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   shiftRules?: Prisma.ShiftRuleListRelationFilter
@@ -369,6 +378,7 @@ export type StoreOrderByWithRelationInput = {
   requireDailyReport?: Prisma.SortOrder
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
+  timeBasedShifts?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -384,6 +394,7 @@ export type StoreOrderByWithRelationInput = {
   closingPeriods?: Prisma.ClosingPeriodOrderByRelationAggregateInput
   correctionRequests?: Prisma.CorrectionRequestOrderByRelationAggregateInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityOrderByRelationAggregateInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityOrderByRelationAggregateInput
   shiftRequirements?: Prisma.ShiftRequirementOrderByRelationAggregateInput
   shifts?: Prisma.ShiftOrderByRelationAggregateInput
   shiftRules?: Prisma.ShiftRuleOrderByRelationAggregateInput
@@ -413,6 +424,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   requireDailyReport?: Prisma.BoolFilter<"Store"> | boolean
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
+  timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -428,6 +440,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   closingPeriods?: Prisma.ClosingPeriodListRelationFilter
   correctionRequests?: Prisma.CorrectionRequestListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shiftRequirements?: Prisma.ShiftRequirementListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   shiftRules?: Prisma.ShiftRuleListRelationFilter
@@ -453,6 +466,7 @@ export type StoreOrderByWithAggregationInput = {
   requireDailyReport?: Prisma.SortOrder
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
+  timeBasedShifts?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -483,6 +497,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   requireDailyReport?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   dailyReportProducts?: Prisma.JsonWithAggregatesFilter<"Store">
   dailyReportLocations?: Prisma.JsonWithAggregatesFilter<"Store">
+  timeBasedShifts?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
@@ -504,6 +519,7 @@ export type StoreCreateInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -519,6 +535,7 @@ export type StoreCreateInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -544,6 +561,7 @@ export type StoreUncheckedCreateInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -558,6 +576,7 @@ export type StoreUncheckedCreateInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -582,6 +601,7 @@ export type StoreUpdateInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -597,6 +617,7 @@ export type StoreUpdateInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -622,6 +643,7 @@ export type StoreUncheckedUpdateInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -636,6 +658,7 @@ export type StoreUncheckedUpdateInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -661,6 +684,7 @@ export type StoreCreateManyInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -682,6 +706,7 @@ export type StoreUpdateManyMutationInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -704,6 +729,7 @@ export type StoreUncheckedUpdateManyInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -741,6 +767,7 @@ export type StoreCountOrderByAggregateInput = {
   requireDailyReport?: Prisma.SortOrder
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
+  timeBasedShifts?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -768,6 +795,7 @@ export type StoreMaxOrderByAggregateInput = {
   maxStaffPerSlot?: Prisma.SortOrder
   allowMultipleClockIns?: Prisma.SortOrder
   requireDailyReport?: Prisma.SortOrder
+  timeBasedShifts?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -788,6 +816,7 @@ export type StoreMinOrderByAggregateInput = {
   maxStaffPerSlot?: Prisma.SortOrder
   allowMultipleClockIns?: Prisma.SortOrder
   requireDailyReport?: Prisma.SortOrder
+  timeBasedShifts?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -960,6 +989,20 @@ export type StoreUpdateOneRequiredWithoutShiftAvailabilitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoreUpdateToOneWithWhereWithoutShiftAvailabilitiesInput, Prisma.StoreUpdateWithoutShiftAvailabilitiesInput>, Prisma.StoreUncheckedUpdateWithoutShiftAvailabilitiesInput>
 }
 
+export type StoreCreateNestedOneWithoutTimeAvailabilitiesInput = {
+  create?: Prisma.XOR<Prisma.StoreCreateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.StoreCreateOrConnectWithoutTimeAvailabilitiesInput
+  connect?: Prisma.StoreWhereUniqueInput
+}
+
+export type StoreUpdateOneRequiredWithoutTimeAvailabilitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.StoreCreateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.StoreCreateOrConnectWithoutTimeAvailabilitiesInput
+  upsert?: Prisma.StoreUpsertWithoutTimeAvailabilitiesInput
+  connect?: Prisma.StoreWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoreUpdateToOneWithWhereWithoutTimeAvailabilitiesInput, Prisma.StoreUpdateWithoutTimeAvailabilitiesInput>, Prisma.StoreUncheckedUpdateWithoutTimeAvailabilitiesInput>
+}
+
 export type StoreCreateNestedOneWithoutShiftRequirementsInput = {
   create?: Prisma.XOR<Prisma.StoreCreateWithoutShiftRequirementsInput, Prisma.StoreUncheckedCreateWithoutShiftRequirementsInput>
   connectOrCreate?: Prisma.StoreCreateOrConnectWithoutShiftRequirementsInput
@@ -1120,6 +1163,7 @@ export type StoreCreateWithoutOrganizationInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1134,6 +1178,7 @@ export type StoreCreateWithoutOrganizationInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1158,6 +1203,7 @@ export type StoreUncheckedCreateWithoutOrganizationInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1172,6 +1218,7 @@ export type StoreUncheckedCreateWithoutOrganizationInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -1226,6 +1273,7 @@ export type StoreScalarWhereInput = {
   requireDailyReport?: Prisma.BoolFilter<"Store"> | boolean
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
+  timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -1247,6 +1295,7 @@ export type StoreCreateWithoutClockUrlsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1261,6 +1310,7 @@ export type StoreCreateWithoutClockUrlsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1286,6 +1336,7 @@ export type StoreUncheckedCreateWithoutClockUrlsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1299,6 +1350,7 @@ export type StoreUncheckedCreateWithoutClockUrlsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -1339,6 +1391,7 @@ export type StoreUpdateWithoutClockUrlsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1353,6 +1406,7 @@ export type StoreUpdateWithoutClockUrlsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -1378,6 +1432,7 @@ export type StoreUncheckedUpdateWithoutClockUrlsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1391,6 +1446,7 @@ export type StoreUncheckedUpdateWithoutClockUrlsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -1415,6 +1471,7 @@ export type StoreCreateWithoutStoreAdminsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1429,6 +1486,7 @@ export type StoreCreateWithoutStoreAdminsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1454,6 +1512,7 @@ export type StoreUncheckedCreateWithoutStoreAdminsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1467,6 +1526,7 @@ export type StoreUncheckedCreateWithoutStoreAdminsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -1507,6 +1567,7 @@ export type StoreUpdateWithoutStoreAdminsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1521,6 +1582,7 @@ export type StoreUpdateWithoutStoreAdminsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -1546,6 +1608,7 @@ export type StoreUncheckedUpdateWithoutStoreAdminsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1559,6 +1622,7 @@ export type StoreUncheckedUpdateWithoutStoreAdminsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -1583,6 +1647,7 @@ export type StoreCreateWithoutStaffStoresInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1597,6 +1662,7 @@ export type StoreCreateWithoutStaffStoresInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1622,6 +1688,7 @@ export type StoreUncheckedCreateWithoutStaffStoresInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1635,6 +1702,7 @@ export type StoreUncheckedCreateWithoutStaffStoresInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -1675,6 +1743,7 @@ export type StoreUpdateWithoutStaffStoresInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1689,6 +1758,7 @@ export type StoreUpdateWithoutStaffStoresInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -1714,6 +1784,7 @@ export type StoreUncheckedUpdateWithoutStaffStoresInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1727,6 +1798,7 @@ export type StoreUncheckedUpdateWithoutStaffStoresInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -1751,6 +1823,7 @@ export type StoreCreateWithoutAttendanceEventsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1765,6 +1838,7 @@ export type StoreCreateWithoutAttendanceEventsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1790,6 +1864,7 @@ export type StoreUncheckedCreateWithoutAttendanceEventsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1803,6 +1878,7 @@ export type StoreUncheckedCreateWithoutAttendanceEventsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -1843,6 +1919,7 @@ export type StoreUpdateWithoutAttendanceEventsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1857,6 +1934,7 @@ export type StoreUpdateWithoutAttendanceEventsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -1882,6 +1960,7 @@ export type StoreUncheckedUpdateWithoutAttendanceEventsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1895,6 +1974,7 @@ export type StoreUncheckedUpdateWithoutAttendanceEventsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -1919,6 +1999,7 @@ export type StoreCreateWithoutAttendancesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1933,6 +2014,7 @@ export type StoreCreateWithoutAttendancesInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -1958,6 +2040,7 @@ export type StoreUncheckedCreateWithoutAttendancesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1971,6 +2054,7 @@ export type StoreUncheckedCreateWithoutAttendancesInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -2011,6 +2095,7 @@ export type StoreUpdateWithoutAttendancesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2025,6 +2110,7 @@ export type StoreUpdateWithoutAttendancesInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -2050,6 +2136,7 @@ export type StoreUncheckedUpdateWithoutAttendancesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2063,6 +2150,7 @@ export type StoreUncheckedUpdateWithoutAttendancesInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -2087,6 +2175,7 @@ export type StoreCreateWithoutCorrectionRequestsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2101,6 +2190,7 @@ export type StoreCreateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStoreInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -2126,6 +2216,7 @@ export type StoreUncheckedCreateWithoutCorrectionRequestsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2139,6 +2230,7 @@ export type StoreUncheckedCreateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStoreInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -2179,6 +2271,7 @@ export type StoreUpdateWithoutCorrectionRequestsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2193,6 +2286,7 @@ export type StoreUpdateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStoreNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -2218,6 +2312,7 @@ export type StoreUncheckedUpdateWithoutCorrectionRequestsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2231,6 +2326,7 @@ export type StoreUncheckedUpdateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStoreNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -2255,6 +2351,7 @@ export type StoreCreateWithoutShiftAvailabilitiesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2269,6 +2366,7 @@ export type StoreCreateWithoutShiftAvailabilitiesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStoreInput
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -2294,6 +2392,7 @@ export type StoreUncheckedCreateWithoutShiftAvailabilitiesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2307,6 +2406,7 @@ export type StoreUncheckedCreateWithoutShiftAvailabilitiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStoreInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -2347,6 +2447,7 @@ export type StoreUpdateWithoutShiftAvailabilitiesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2361,6 +2462,7 @@ export type StoreUpdateWithoutShiftAvailabilitiesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStoreNestedInput
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -2386,6 +2488,7 @@ export type StoreUncheckedUpdateWithoutShiftAvailabilitiesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2399,6 +2502,183 @@ export type StoreUncheckedUpdateWithoutShiftAvailabilitiesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStoreNestedInput
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
+  shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
+  shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutStoreNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutStoreNestedInput
+  dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStoreNestedInput
+}
+
+export type StoreCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  name: string
+  code?: string | null
+  address?: string | null
+  timezone?: string
+  dayChangeHour?: number
+  dayChangeMinute?: number
+  shiftPeriodUnit?: $Enums.ShiftPeriodUnit
+  shiftPeriodStartDay?: number
+  category?: $Enums.StoreCategory
+  maxStaffPerSlot?: number
+  allowMultipleClockIns?: boolean
+  requireDailyReport?: boolean
+  dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoresInput
+  salesTxns?: Prisma.StoreSalesTxnCreateNestedManyWithoutStoreInput
+  salesDaily?: Prisma.StoreSalesDailyCreateNestedManyWithoutStoreInput
+  clockUrls?: Prisma.StoreClockUrlCreateNestedManyWithoutStoreInput
+  staffStores?: Prisma.StaffStoreCreateNestedManyWithoutStoreInput
+  attendanceEvents?: Prisma.AttendanceEventCreateNestedManyWithoutStoreInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutStoreInput
+  storeAdmins?: Prisma.StoreAdminCreateNestedManyWithoutStoreInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStoreInput
+  closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
+  correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
+  shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
+  shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutStoreInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutStoreInput
+  dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStoreInput
+}
+
+export type StoreUncheckedCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  address?: string | null
+  timezone?: string
+  dayChangeHour?: number
+  dayChangeMinute?: number
+  shiftPeriodUnit?: $Enums.ShiftPeriodUnit
+  shiftPeriodStartDay?: number
+  category?: $Enums.StoreCategory
+  maxStaffPerSlot?: number
+  allowMultipleClockIns?: boolean
+  requireDailyReport?: boolean
+  dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  salesTxns?: Prisma.StoreSalesTxnUncheckedCreateNestedManyWithoutStoreInput
+  salesDaily?: Prisma.StoreSalesDailyUncheckedCreateNestedManyWithoutStoreInput
+  clockUrls?: Prisma.StoreClockUrlUncheckedCreateNestedManyWithoutStoreInput
+  staffStores?: Prisma.StaffStoreUncheckedCreateNestedManyWithoutStoreInput
+  attendanceEvents?: Prisma.AttendanceEventUncheckedCreateNestedManyWithoutStoreInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStoreInput
+  storeAdmins?: Prisma.StoreAdminUncheckedCreateNestedManyWithoutStoreInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStoreInput
+  closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
+  correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
+  shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
+  shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutStoreInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutStoreInput
+  dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStoreInput
+}
+
+export type StoreCreateOrConnectWithoutTimeAvailabilitiesInput = {
+  where: Prisma.StoreWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoreCreateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedCreateWithoutTimeAvailabilitiesInput>
+}
+
+export type StoreUpsertWithoutTimeAvailabilitiesInput = {
+  update: Prisma.XOR<Prisma.StoreUpdateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedUpdateWithoutTimeAvailabilitiesInput>
+  create: Prisma.XOR<Prisma.StoreCreateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedCreateWithoutTimeAvailabilitiesInput>
+  where?: Prisma.StoreWhereInput
+}
+
+export type StoreUpdateToOneWithWhereWithoutTimeAvailabilitiesInput = {
+  where?: Prisma.StoreWhereInput
+  data: Prisma.XOR<Prisma.StoreUpdateWithoutTimeAvailabilitiesInput, Prisma.StoreUncheckedUpdateWithoutTimeAvailabilitiesInput>
+}
+
+export type StoreUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  dayChangeHour?: Prisma.IntFieldUpdateOperationsInput | number
+  dayChangeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  shiftPeriodUnit?: Prisma.EnumShiftPeriodUnitFieldUpdateOperationsInput | $Enums.ShiftPeriodUnit
+  shiftPeriodStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumStoreCategoryFieldUpdateOperationsInput | $Enums.StoreCategory
+  maxStaffPerSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  allowMultipleClockIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoresNestedInput
+  salesTxns?: Prisma.StoreSalesTxnUpdateManyWithoutStoreNestedInput
+  salesDaily?: Prisma.StoreSalesDailyUpdateManyWithoutStoreNestedInput
+  clockUrls?: Prisma.StoreClockUrlUpdateManyWithoutStoreNestedInput
+  staffStores?: Prisma.StaffStoreUpdateManyWithoutStoreNestedInput
+  attendanceEvents?: Prisma.AttendanceEventUpdateManyWithoutStoreNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutStoreNestedInput
+  storeAdmins?: Prisma.StoreAdminUpdateManyWithoutStoreNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutStoreNestedInput
+  closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
+  correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
+  shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
+  shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutStoreNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutStoreNestedInput
+  dailyReports?: Prisma.DailyReportUpdateManyWithoutStoreNestedInput
+}
+
+export type StoreUncheckedUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  dayChangeHour?: Prisma.IntFieldUpdateOperationsInput | number
+  dayChangeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  shiftPeriodUnit?: Prisma.EnumShiftPeriodUnitFieldUpdateOperationsInput | $Enums.ShiftPeriodUnit
+  shiftPeriodStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.EnumStoreCategoryFieldUpdateOperationsInput | $Enums.StoreCategory
+  maxStaffPerSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  allowMultipleClockIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salesTxns?: Prisma.StoreSalesTxnUncheckedUpdateManyWithoutStoreNestedInput
+  salesDaily?: Prisma.StoreSalesDailyUncheckedUpdateManyWithoutStoreNestedInput
+  clockUrls?: Prisma.StoreClockUrlUncheckedUpdateManyWithoutStoreNestedInput
+  staffStores?: Prisma.StaffStoreUncheckedUpdateManyWithoutStoreNestedInput
+  attendanceEvents?: Prisma.AttendanceEventUncheckedUpdateManyWithoutStoreNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStoreNestedInput
+  storeAdmins?: Prisma.StoreAdminUncheckedUpdateManyWithoutStoreNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStoreNestedInput
+  closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
+  correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -2423,6 +2703,7 @@ export type StoreCreateWithoutShiftRequirementsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2438,6 +2719,7 @@ export type StoreCreateWithoutShiftRequirementsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutStoreInput
@@ -2462,6 +2744,7 @@ export type StoreUncheckedCreateWithoutShiftRequirementsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2476,6 +2759,7 @@ export type StoreUncheckedCreateWithoutShiftRequirementsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutStoreInput
@@ -2515,6 +2799,7 @@ export type StoreUpdateWithoutShiftRequirementsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2530,6 +2815,7 @@ export type StoreUpdateWithoutShiftRequirementsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutStoreNestedInput
@@ -2554,6 +2840,7 @@ export type StoreUncheckedUpdateWithoutShiftRequirementsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2568,6 +2855,7 @@ export type StoreUncheckedUpdateWithoutShiftRequirementsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutStoreNestedInput
@@ -2591,6 +2879,7 @@ export type StoreCreateWithoutShiftsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2606,6 +2895,7 @@ export type StoreCreateWithoutShiftsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutStoreInput
@@ -2630,6 +2920,7 @@ export type StoreUncheckedCreateWithoutShiftsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2644,6 +2935,7 @@ export type StoreUncheckedCreateWithoutShiftsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutStoreInput
@@ -2683,6 +2975,7 @@ export type StoreUpdateWithoutShiftsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2698,6 +2991,7 @@ export type StoreUpdateWithoutShiftsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutStoreNestedInput
@@ -2722,6 +3016,7 @@ export type StoreUncheckedUpdateWithoutShiftsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2736,6 +3031,7 @@ export type StoreUncheckedUpdateWithoutShiftsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutStoreNestedInput
@@ -2759,6 +3055,7 @@ export type StoreCreateWithoutShiftSlotsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2774,6 +3071,7 @@ export type StoreCreateWithoutShiftSlotsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -2798,6 +3096,7 @@ export type StoreUncheckedCreateWithoutShiftSlotsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2812,6 +3111,7 @@ export type StoreUncheckedCreateWithoutShiftSlotsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -2851,6 +3151,7 @@ export type StoreUpdateWithoutShiftSlotsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2866,6 +3167,7 @@ export type StoreUpdateWithoutShiftSlotsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -2890,6 +3192,7 @@ export type StoreUncheckedUpdateWithoutShiftSlotsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2904,6 +3207,7 @@ export type StoreUncheckedUpdateWithoutShiftSlotsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -2927,6 +3231,7 @@ export type StoreCreateWithoutShiftRulesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2942,6 +3247,7 @@ export type StoreCreateWithoutShiftRulesInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotCreateNestedManyWithoutStoreInput
@@ -2966,6 +3272,7 @@ export type StoreUncheckedCreateWithoutShiftRulesInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2980,6 +3287,7 @@ export type StoreUncheckedCreateWithoutShiftRulesInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftSlots?: Prisma.ShiftSlotUncheckedCreateNestedManyWithoutStoreInput
@@ -3019,6 +3327,7 @@ export type StoreUpdateWithoutShiftRulesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3034,6 +3343,7 @@ export type StoreUpdateWithoutShiftRulesInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUpdateManyWithoutStoreNestedInput
@@ -3058,6 +3368,7 @@ export type StoreUncheckedUpdateWithoutShiftRulesInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3072,6 +3383,7 @@ export type StoreUncheckedUpdateWithoutShiftRulesInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftSlots?: Prisma.ShiftSlotUncheckedUpdateManyWithoutStoreNestedInput
@@ -3095,6 +3407,7 @@ export type StoreCreateWithoutClosingPeriodsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3109,6 +3422,7 @@ export type StoreCreateWithoutClosingPeriodsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3134,6 +3448,7 @@ export type StoreUncheckedCreateWithoutClosingPeriodsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3147,6 +3462,7 @@ export type StoreUncheckedCreateWithoutClosingPeriodsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -3187,6 +3503,7 @@ export type StoreUpdateWithoutClosingPeriodsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3201,6 +3518,7 @@ export type StoreUpdateWithoutClosingPeriodsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -3226,6 +3544,7 @@ export type StoreUncheckedUpdateWithoutClosingPeriodsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3239,6 +3558,7 @@ export type StoreUncheckedUpdateWithoutClosingPeriodsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -3263,6 +3583,7 @@ export type StoreCreateWithoutAuditLogsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3277,6 +3598,7 @@ export type StoreCreateWithoutAuditLogsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3302,6 +3624,7 @@ export type StoreUncheckedCreateWithoutAuditLogsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3315,6 +3638,7 @@ export type StoreUncheckedCreateWithoutAuditLogsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -3355,6 +3679,7 @@ export type StoreUpdateWithoutAuditLogsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3369,6 +3694,7 @@ export type StoreUpdateWithoutAuditLogsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -3394,6 +3720,7 @@ export type StoreUncheckedUpdateWithoutAuditLogsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3407,6 +3734,7 @@ export type StoreUncheckedUpdateWithoutAuditLogsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -3431,6 +3759,7 @@ export type StoreCreateWithoutSalesTxnsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3445,6 +3774,7 @@ export type StoreCreateWithoutSalesTxnsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3470,6 +3800,7 @@ export type StoreUncheckedCreateWithoutSalesTxnsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3483,6 +3814,7 @@ export type StoreUncheckedCreateWithoutSalesTxnsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -3523,6 +3855,7 @@ export type StoreUpdateWithoutSalesTxnsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3537,6 +3870,7 @@ export type StoreUpdateWithoutSalesTxnsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -3562,6 +3896,7 @@ export type StoreUncheckedUpdateWithoutSalesTxnsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3575,6 +3910,7 @@ export type StoreUncheckedUpdateWithoutSalesTxnsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -3599,6 +3935,7 @@ export type StoreCreateWithoutSalesDailyInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3613,6 +3950,7 @@ export type StoreCreateWithoutSalesDailyInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3638,6 +3976,7 @@ export type StoreUncheckedCreateWithoutSalesDailyInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3651,6 +3990,7 @@ export type StoreUncheckedCreateWithoutSalesDailyInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -3691,6 +4031,7 @@ export type StoreUpdateWithoutSalesDailyInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3705,6 +4046,7 @@ export type StoreUpdateWithoutSalesDailyInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -3730,6 +4072,7 @@ export type StoreUncheckedUpdateWithoutSalesDailyInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3743,6 +4086,7 @@ export type StoreUncheckedUpdateWithoutSalesDailyInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -3767,6 +4111,7 @@ export type StoreCreateWithoutCustomersInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3782,6 +4127,7 @@ export type StoreCreateWithoutCustomersInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3806,6 +4152,7 @@ export type StoreUncheckedCreateWithoutCustomersInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3820,6 +4167,7 @@ export type StoreUncheckedCreateWithoutCustomersInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -3859,6 +4207,7 @@ export type StoreUpdateWithoutCustomersInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3874,6 +4223,7 @@ export type StoreUpdateWithoutCustomersInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -3898,6 +4248,7 @@ export type StoreUncheckedUpdateWithoutCustomersInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3912,6 +4263,7 @@ export type StoreUncheckedUpdateWithoutCustomersInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -3935,6 +4287,7 @@ export type StoreCreateWithoutDailyReportsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3950,6 +4303,7 @@ export type StoreCreateWithoutDailyReportsInput = {
   closingPeriods?: Prisma.ClosingPeriodCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleCreateNestedManyWithoutStoreInput
@@ -3974,6 +4328,7 @@ export type StoreUncheckedCreateWithoutDailyReportsInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3988,6 +4343,7 @@ export type StoreUncheckedCreateWithoutDailyReportsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedCreateNestedManyWithoutStoreInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStoreInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStoreInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStoreInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedCreateNestedManyWithoutStoreInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStoreInput
   shiftRules?: Prisma.ShiftRuleUncheckedCreateNestedManyWithoutStoreInput
@@ -4027,6 +4383,7 @@ export type StoreUpdateWithoutDailyReportsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4042,6 +4399,7 @@ export type StoreUpdateWithoutDailyReportsInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -4066,6 +4424,7 @@ export type StoreUncheckedUpdateWithoutDailyReportsInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4080,6 +4439,7 @@ export type StoreUncheckedUpdateWithoutDailyReportsInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -4103,6 +4463,7 @@ export type StoreCreateManyOrganizationInput = {
   requireDailyReport?: boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4124,6 +4485,7 @@ export type StoreUpdateWithoutOrganizationInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4138,6 +4500,7 @@ export type StoreUpdateWithoutOrganizationInput = {
   closingPeriods?: Prisma.ClosingPeriodUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUpdateManyWithoutStoreNestedInput
@@ -4162,6 +4525,7 @@ export type StoreUncheckedUpdateWithoutOrganizationInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4176,6 +4540,7 @@ export type StoreUncheckedUpdateWithoutOrganizationInput = {
   closingPeriods?: Prisma.ClosingPeriodUncheckedUpdateManyWithoutStoreNestedInput
   correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStoreNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStoreNestedInput
   shiftRequirements?: Prisma.ShiftRequirementUncheckedUpdateManyWithoutStoreNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStoreNestedInput
   shiftRules?: Prisma.ShiftRuleUncheckedUpdateManyWithoutStoreNestedInput
@@ -4200,6 +4565,7 @@ export type StoreUncheckedUpdateManyWithoutOrganizationInput = {
   requireDailyReport?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4222,6 +4588,7 @@ export type StoreCountOutputType = {
   closingPeriods: number
   correctionRequests: number
   shiftAvailabilities: number
+  timeAvailabilities: number
   shiftRequirements: number
   shifts: number
   shiftRules: number
@@ -4242,6 +4609,7 @@ export type StoreCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   closingPeriods?: boolean | StoreCountOutputTypeCountClosingPeriodsArgs
   correctionRequests?: boolean | StoreCountOutputTypeCountCorrectionRequestsArgs
   shiftAvailabilities?: boolean | StoreCountOutputTypeCountShiftAvailabilitiesArgs
+  timeAvailabilities?: boolean | StoreCountOutputTypeCountTimeAvailabilitiesArgs
   shiftRequirements?: boolean | StoreCountOutputTypeCountShiftRequirementsArgs
   shifts?: boolean | StoreCountOutputTypeCountShiftsArgs
   shiftRules?: boolean | StoreCountOutputTypeCountShiftRulesArgs
@@ -4340,6 +4708,13 @@ export type StoreCountOutputTypeCountShiftAvailabilitiesArgs<ExtArgs extends run
 /**
  * StoreCountOutputType without action
  */
+export type StoreCountOutputTypeCountTimeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
+}
+
+/**
+ * StoreCountOutputType without action
+ */
 export type StoreCountOutputTypeCountShiftRequirementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ShiftRequirementWhereInput
 }
@@ -4397,6 +4772,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   requireDailyReport?: boolean
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4412,6 +4788,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   closingPeriods?: boolean | Prisma.Store$closingPeriodsArgs<ExtArgs>
   correctionRequests?: boolean | Prisma.Store$correctionRequestsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Store$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Store$timeAvailabilitiesArgs<ExtArgs>
   shiftRequirements?: boolean | Prisma.Store$shiftRequirementsArgs<ExtArgs>
   shifts?: boolean | Prisma.Store$shiftsArgs<ExtArgs>
   shiftRules?: boolean | Prisma.Store$shiftRulesArgs<ExtArgs>
@@ -4438,6 +4815,7 @@ export type StoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   requireDailyReport?: boolean
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4461,6 +4839,7 @@ export type StoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   requireDailyReport?: boolean
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4484,12 +4863,13 @@ export type StoreSelectScalar = {
   requireDailyReport?: boolean
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
+  timeBasedShifts?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "address" | "timezone" | "dayChangeHour" | "dayChangeMinute" | "shiftPeriodUnit" | "shiftPeriodStartDay" | "category" | "maxStaffPerSlot" | "allowMultipleClockIns" | "requireDailyReport" | "dailyReportProducts" | "dailyReportLocations" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "address" | "timezone" | "dayChangeHour" | "dayChangeMinute" | "shiftPeriodUnit" | "shiftPeriodStartDay" | "category" | "maxStaffPerSlot" | "allowMultipleClockIns" | "requireDailyReport" | "dailyReportProducts" | "dailyReportLocations" | "timeBasedShifts" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   salesTxns?: boolean | Prisma.Store$salesTxnsArgs<ExtArgs>
@@ -4503,6 +4883,7 @@ export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   closingPeriods?: boolean | Prisma.Store$closingPeriodsArgs<ExtArgs>
   correctionRequests?: boolean | Prisma.Store$correctionRequestsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Store$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Store$timeAvailabilitiesArgs<ExtArgs>
   shiftRequirements?: boolean | Prisma.Store$shiftRequirementsArgs<ExtArgs>
   shifts?: boolean | Prisma.Store$shiftsArgs<ExtArgs>
   shiftRules?: boolean | Prisma.Store$shiftRulesArgs<ExtArgs>
@@ -4533,6 +4914,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     closingPeriods: Prisma.$ClosingPeriodPayload<ExtArgs>[]
     correctionRequests: Prisma.$CorrectionRequestPayload<ExtArgs>[]
     shiftAvailabilities: Prisma.$ShiftAvailabilityPayload<ExtArgs>[]
+    timeAvailabilities: Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>[]
     shiftRequirements: Prisma.$ShiftRequirementPayload<ExtArgs>[]
     shifts: Prisma.$ShiftPayload<ExtArgs>[]
     shiftRules: Prisma.$ShiftRulePayload<ExtArgs>[]
@@ -4557,6 +4939,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     requireDailyReport: boolean
     dailyReportProducts: runtime.JsonValue
     dailyReportLocations: runtime.JsonValue
+    timeBasedShifts: boolean
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -4966,6 +5349,7 @@ export interface Prisma__StoreClient<T, Null = never, ExtArgs extends runtime.Ty
   closingPeriods<T extends Prisma.Store$closingPeriodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$closingPeriodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClosingPeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   correctionRequests<T extends Prisma.Store$correctionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$correctionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CorrectionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftAvailabilities<T extends Prisma.Store$shiftAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$shiftAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  timeAvailabilities<T extends Prisma.Store$timeAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$timeAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftRequirements<T extends Prisma.Store$shiftRequirementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$shiftRequirementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shifts<T extends Prisma.Store$shiftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftRules<T extends Prisma.Store$shiftRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Store$shiftRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5017,6 +5401,7 @@ export interface StoreFieldRefs {
   readonly requireDailyReport: Prisma.FieldRef<"Store", 'Boolean'>
   readonly dailyReportProducts: Prisma.FieldRef<"Store", 'Json'>
   readonly dailyReportLocations: Prisma.FieldRef<"Store", 'Json'>
+  readonly timeBasedShifts: Prisma.FieldRef<"Store", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"Store", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Store", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Store", 'DateTime'>
@@ -5682,6 +6067,30 @@ export type Store$shiftAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ShiftAvailabilityScalarFieldEnum | Prisma.ShiftAvailabilityScalarFieldEnum[]
+}
+
+/**
+ * Store.timeAvailabilities
+ */
+export type Store$timeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShiftTimeAvailability
+   */
+  select?: Prisma.ShiftTimeAvailabilitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShiftTimeAvailability
+   */
+  omit?: Prisma.ShiftTimeAvailabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShiftTimeAvailabilityInclude<ExtArgs> | null
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
+  orderBy?: Prisma.ShiftTimeAvailabilityOrderByWithRelationInput | Prisma.ShiftTimeAvailabilityOrderByWithRelationInput[]
+  cursor?: Prisma.ShiftTimeAvailabilityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShiftTimeAvailabilityScalarFieldEnum | Prisma.ShiftTimeAvailabilityScalarFieldEnum[]
 }
 
 /**

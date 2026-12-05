@@ -15,10 +15,20 @@ import {
 } from "@/lib/business/shift-period";
 import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
 import { AvailabilityBoard } from "./availability-board";
+import { TimeAvailabilityForm } from "./time-availability-form";
+import { instantToTime } from "@/lib/business/time-shift";
 
-export const metadata: Metadata = {
-  title: "シフト希望",
-};
+/** 時刻で組む店（星狼）だけの人は「入れる時間」。title は静的に決められないので generateMetadata で */
+export async function generateMetadata(): Promise<Metadata> {
+  const session = await auth();
+  if (!session?.user?.id) return { title: "シフト希望" };
+  const stores = await db.staffStore.findMany({
+    where: { isActive: true, staff: { userId: session.user.id } },
+    select: { store: { select: { timeBasedShifts: true } } },
+  });
+  const allTime = stores.length > 0 && stores.every((s) => s.store.timeBasedShifts);
+  return { title: allTime ? "入れる時間" : "シフト希望" };
+}
 
 const TZ = "Asia/Tokyo";
 
@@ -62,6 +72,10 @@ export default async function MyShiftsPage() {
           name: true,
           shiftPeriodUnit: true,
           shiftPeriodStartDay: true,
+          timeBasedShifts: true,
+          timezone: true,
+          dayChangeHour: true,
+          dayChangeMinute: true,
           shiftSlots: {
             where: { isActive: true },
             orderBy: { sortOrder: "asc" },
@@ -78,8 +92,12 @@ export default async function MyShiftsPage() {
     },
   });
 
-  const stores = staffStores.map((ss) => ss.store);
+  const allStores = staffStores.map((ss) => ss.store);
+  // 時刻で組む店（星狼）と、時間帯ごとに希望を出す店（従来）に分ける
+  const stores = allStores.filter((s) => !s.timeBasedShifts);
+  const timeStores = allStores.filter((s) => s.timeBasedShifts);
   const storeIds = stores.map((s) => s.id);
+  const timeStoreIds = timeStores.map((s) => s.id);
 
   // 店舗ごとに提出対象期間（当期＋翌期）を計算し、日リストと表示範囲を作る
   const todayStr = format(toZonedTime(new Date(), TZ), "yyyy-MM-dd");
@@ -96,7 +114,7 @@ export default async function MyShiftsPage() {
     { label: string; start: string; end: string }[]
   >();
 
-  for (const store of stores) {
+  for (const store of allStores) {
     const periods = getSubmissionPeriods(
       store.shiftPeriodUnit,
       store.shiftPeriodStartDay,
@@ -162,14 +180,85 @@ export default async function MyShiftsPage() {
     }),
   ]);
 
+  // 時刻で組む店: 入れる時間と、公開された出演予定（今日以降）
+  const [timeAvailabilities, timeShifts] = timeStoreIds.length
+    ? await Promise.all([
+        db.shiftTimeAvailability.findMany({
+          where: {
+            staffId: staff.id,
+            storeId: { in: timeStoreIds },
+            businessDate: { gte: globalFrom, lte: globalTo },
+          },
+          select: {
+            storeId: true,
+            businessDate: true,
+            type: true,
+            startAt: true,
+            endAt: true,
+          },
+        }),
+        db.shift.findMany({
+          where: {
+            staffId: staff.id,
+            storeId: { in: timeStoreIds },
+            status: "PUBLISHED",
+            businessDate: { gte: todayStr },
+          },
+          orderBy: [{ businessDate: "asc" }, { startAt: "asc" }],
+          take: 100,
+          select: { storeId: true, businessDate: true, startAt: true, endAt: true },
+        }),
+      ])
+    : [[], []];
+  const tzOf = new Map(timeStores.map((s) => [s.id, s.timezone]));
+
+  const onlyTimeStores = stores.length === 0 && timeStores.length > 0;
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="シフト希望"
-        description="勤務できる日・できない日を提出します。管理者がこれを見てシフトを組みます。"
+        title={onlyTimeStores ? "入れる時間" : "シフト希望"}
+        description={
+          onlyTimeStores
+            ? "入れる日と時間を出してください。お店がこれをもとに出演予定を組みます。"
+            : "勤務できる日・できない日を提出します。管理者がこれを見てシフトを組みます。"
+        }
       />
 
-      {stores.length === 0 ? (
+      {timeStores.length > 0 && (
+        <TimeAvailabilityForm
+          stores={timeStores.map((s) => ({
+            id: s.id,
+            name: s.name,
+            dayChange: {
+              dayChangeHour: s.dayChangeHour,
+              dayChangeMinute: s.dayChangeMinute,
+            },
+            days: storeDays.get(s.id) ?? [],
+            periods: storePeriods.get(s.id) ?? [],
+          }))}
+          availabilities={timeAvailabilities.map((a) => ({
+            storeId: a.storeId,
+            businessDate: a.businessDate,
+            type: a.type,
+            start: a.startAt ? instantToTime(a.startAt, tzOf.get(a.storeId) ?? TZ) : null,
+            end: a.endAt ? instantToTime(a.endAt, tzOf.get(a.storeId) ?? TZ) : null,
+          }))}
+          publishedShifts={timeShifts.map((s) => ({
+            storeId: s.storeId,
+            businessDate: s.businessDate,
+            dateLabel: format(
+              toZonedTime(new Date(`${s.businessDate}T00:00:00`), TZ),
+              isJapaneseHoliday(s.businessDate) ? "M/d(E・祝)" : "M/d(E)",
+              { locale: ja }
+            ),
+            start: instantToTime(s.startAt, tzOf.get(s.storeId) ?? TZ),
+            end: instantToTime(s.endAt, tzOf.get(s.storeId) ?? TZ),
+          }))}
+        />
+      )}
+
+      {timeStores.length > 0 && stores.length === 0 ? null : stores.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-16 text-center shadow-sm">
           <CalendarDays
             className="mb-4 size-12 text-muted-foreground/30"

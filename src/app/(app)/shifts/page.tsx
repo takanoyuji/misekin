@@ -21,6 +21,7 @@ import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
 import { ShiftEditor } from "./shift-editor";
 import { HeadcountPanel } from "./headcount-panel";
 import { getHeadcountGrid } from "@/lib/business/headcount-server";
+import { TimeShiftsView } from "./time-shifts-view";
 
 export const metadata: Metadata = {
   title: "シフト管理",
@@ -31,6 +32,7 @@ const TZ = "Asia/Tokyo";
 interface SearchParams {
   storeId?: string;
   weekStart?: string; // YYYY-MM-DD（週の起点）
+  period?: string; // YYYY-MM-DD（時刻で組む店の期間。含まれる期間を出す）
 }
 
 function addDaysStr(date: string, days: number): string {
@@ -73,11 +75,24 @@ export default async function ShiftsPage({
       ...(accessibleStoreIds ? { id: { in: accessibleStoreIds } } : {}),
     },
     orderBy: { name: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, timeBasedShifts: true },
   });
 
   const params = await searchParams;
   const storeId = params.storeId ?? stores[0]?.id ?? "";
+
+  // 時刻で組む店（星狼）は、時間帯ごとの割当てではなく出演予定の表を出す
+  const selectedStore = stores.find((s) => s.id === storeId);
+  if (selectedStore?.timeBasedShifts) {
+    return (
+      <TimeShiftsView
+        organizationId={activeOrgId}
+        stores={stores.map((s) => ({ id: s.id, name: s.name }))}
+        storeId={storeId}
+        periodParam={params.period}
+      />
+    );
+  }
 
   // 取り込んだ売上から必要人数の目安を出す（売上が無ければ null）
   const headcountGrid = storeId ? await getHeadcountGrid(storeId) : null;

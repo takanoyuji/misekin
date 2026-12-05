@@ -417,6 +417,7 @@ export const ModelName = {
   CorrectionRequest: 'CorrectionRequest',
   TransportationChangeRequest: 'TransportationChangeRequest',
   ShiftAvailability: 'ShiftAvailability',
+  ShiftTimeAvailability: 'ShiftTimeAvailability',
   ShiftRequirement: 'ShiftRequirement',
   Shift: 'Shift',
   ShiftSlot: 'ShiftSlot',
@@ -448,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "store" | "storeClockUrl" | "storeAdmin" | "staff" | "staffStore" | "wageHistory" | "transportationHistory" | "attendanceEvent" | "attendance" | "break" | "attendanceCorrection" | "correctionRequest" | "transportationChangeRequest" | "shiftAvailability" | "shiftRequirement" | "shift" | "shiftSlot" | "shiftRule" | "closingPeriod" | "notification" | "attendanceAnomalyNotice" | "auditLog" | "apiKey" | "apiAccessLog" | "storeSalesTxn" | "storeSalesDaily" | "customer" | "dailyReport" | "dailyReportSale" | "dailyReportBackItem"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "organization" | "organizationMember" | "store" | "storeClockUrl" | "storeAdmin" | "staff" | "staffStore" | "wageHistory" | "transportationHistory" | "attendanceEvent" | "attendance" | "break" | "attendanceCorrection" | "correctionRequest" | "transportationChangeRequest" | "shiftAvailability" | "shiftTimeAvailability" | "shiftRequirement" | "shift" | "shiftSlot" | "shiftRule" | "closingPeriod" | "notification" | "attendanceAnomalyNotice" | "auditLog" | "apiKey" | "apiAccessLog" | "storeSalesTxn" | "storeSalesDaily" | "customer" | "dailyReport" | "dailyReportSale" | "dailyReportBackItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1932,6 +1933,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ShiftTimeAvailability: {
+      payload: Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>
+      fields: Prisma.ShiftTimeAvailabilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShiftTimeAvailabilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShiftTimeAvailabilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        findFirst: {
+          args: Prisma.ShiftTimeAvailabilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShiftTimeAvailabilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        findMany: {
+          args: Prisma.ShiftTimeAvailabilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>[]
+        }
+        create: {
+          args: Prisma.ShiftTimeAvailabilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        createMany: {
+          args: Prisma.ShiftTimeAvailabilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShiftTimeAvailabilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>[]
+        }
+        delete: {
+          args: Prisma.ShiftTimeAvailabilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        update: {
+          args: Prisma.ShiftTimeAvailabilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShiftTimeAvailabilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShiftTimeAvailabilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShiftTimeAvailabilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShiftTimeAvailabilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShiftTimeAvailabilityPayload>
+        }
+        aggregate: {
+          args: Prisma.ShiftTimeAvailabilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShiftTimeAvailability>
+        }
+        groupBy: {
+          args: Prisma.ShiftTimeAvailabilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShiftTimeAvailabilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShiftTimeAvailabilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShiftTimeAvailabilityCountAggregateOutputType> | number
+        }
+      }
+    }
     ShiftRequirement: {
       payload: Prisma.$ShiftRequirementPayload<ExtArgs>
       fields: Prisma.ShiftRequirementFieldRefs
@@ -3253,6 +3328,7 @@ export const StoreScalarFieldEnum = {
   requireDailyReport: 'requireDailyReport',
   dailyReportProducts: 'dailyReportProducts',
   dailyReportLocations: 'dailyReportLocations',
+  timeBasedShifts: 'timeBasedShifts',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3488,6 +3564,23 @@ export const ShiftAvailabilityScalarFieldEnum = {
 } as const
 
 export type ShiftAvailabilityScalarFieldEnum = (typeof ShiftAvailabilityScalarFieldEnum)[keyof typeof ShiftAvailabilityScalarFieldEnum]
+
+
+export const ShiftTimeAvailabilityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  storeId: 'storeId',
+  staffId: 'staffId',
+  businessDate: 'businessDate',
+  type: 'type',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShiftTimeAvailabilityScalarFieldEnum = (typeof ShiftTimeAvailabilityScalarFieldEnum)[keyof typeof ShiftTimeAvailabilityScalarFieldEnum]
 
 
 export const ShiftRequirementScalarFieldEnum = {
@@ -4311,6 +4404,7 @@ export type GlobalOmitConfig = {
   correctionRequest?: Prisma.CorrectionRequestOmit
   transportationChangeRequest?: Prisma.TransportationChangeRequestOmit
   shiftAvailability?: Prisma.ShiftAvailabilityOmit
+  shiftTimeAvailability?: Prisma.ShiftTimeAvailabilityOmit
   shiftRequirement?: Prisma.ShiftRequirementOmit
   shift?: Prisma.ShiftOmit
   shiftSlot?: Prisma.ShiftSlotOmit

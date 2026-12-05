@@ -34,13 +34,17 @@ interface NavItem {
 }
 
 /** 管理者(OWNER / ADMIN)向けメニュー。staffTerm は業態版によって変わる */
-const buildAdminNavItems = (staffTerm: string, showDailyReports = false): NavItem[] => [
+const buildAdminNavItems = (
+  staffTerm: string,
+  showDailyReports = false,
+  shiftsLabel = "シフト管理"
+): NavItem[] => [
   { label: "ホーム", href: "/dashboard", icon: LayoutDashboard },
   { label: "勤怠管理", href: "/attendance", icon: Clock },
   ...(showDailyReports
     ? [{ label: "日報", href: "/daily-reports", icon: NotebookPen }]
     : []),
-  { label: "シフト管理", href: "/shifts", icon: CalendarDays },
+  { label: shiftsLabel, href: "/shifts", icon: CalendarDays },
   { label: staffTerm, href: "/staff", icon: Users },
   { label: "店舗", href: "/stores", icon: Store },
   { label: "修正申請", href: "/correction-requests", icon: FileEdit },
@@ -59,10 +63,10 @@ const ownerNavItem: NavItem = {
 };
 
 /** スタッフ本人(MEMBER)向けメニュー。管理機能は表示しない */
-const memberNavItems: NavItem[] = [
+const buildMemberNavItems = (myShiftsLabel = "シフト希望"): NavItem[] => [
   { label: "ホーム", href: "/dashboard", icon: LayoutDashboard },
   { label: "自分の勤怠", href: "/my-attendance", icon: Clock },
-  { label: "シフト希望", href: "/my-shifts", icon: CalendarDays },
+  { label: myShiftsLabel, href: "/my-shifts", icon: CalendarDays },
   { label: "修正申請", href: "/my-correction-requests", icon: FileEdit },
   { label: "担当店舗", href: "/my-stores", icon: Store },
   { label: "通知", href: "/notifications", icon: Bell },
@@ -110,6 +114,7 @@ interface SidebarContentProps {
   isOwner: boolean;
   staffTerm: string;
   showDailyReports: boolean;
+  timeBasedShiftsOnly: boolean;
   onNavClick?: () => void;
 }
 
@@ -119,11 +124,17 @@ function SidebarContent({
   isOwner,
   staffTerm,
   showDailyReports,
+  timeBasedShiftsOnly,
   onNavClick,
 }: SidebarContentProps) {
-  const adminNavItems = buildAdminNavItems(staffTerm, showDailyReports);
+  // 時刻で組む店（星狼）だけを見る人には「シフト」の言葉を出さない（業務委託のため）
+  const adminNavItems = buildAdminNavItems(
+    staffTerm,
+    showDailyReports,
+    timeBasedShiftsOnly ? "出演予定" : "シフト管理"
+  );
   const navItems = isMember
-    ? memberNavItems
+    ? buildMemberNavItems(timeBasedShiftsOnly ? "入れる時間" : "シフト希望")
     : isOwner
       ? [...adminNavItems, ownerNavItem]
       : adminNavItems;
@@ -168,6 +179,8 @@ interface AppSidebarProps {
   /** 業態版による呼び方（キャスト / スタッフ） */
   staffTerm?: string;
   showDailyReports?: boolean;
+  /** 見られる店がすべて「時刻で組む出演予定」の店か（Store.timeBasedShifts） */
+  timeBasedShiftsOnly?: boolean;
 }
 
 export function AppSidebar({
@@ -175,6 +188,7 @@ export function AppSidebar({
   isOwner = false,
   staffTerm = "スタッフ",
   showDailyReports = false,
+  timeBasedShiftsOnly = false,
 }: AppSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -189,6 +203,7 @@ export function AppSidebar({
         <SidebarContent
           staffTerm={staffTerm}
           showDailyReports={showDailyReports}
+          timeBasedShiftsOnly={timeBasedShiftsOnly}
           pathname={pathname}
           isMember={isMember}
           isOwner={isOwner}
@@ -237,6 +252,7 @@ export function AppSidebar({
             <SidebarContent
               staffTerm={staffTerm}
               showDailyReports={showDailyReports}
+          timeBasedShiftsOnly={timeBasedShiftsOnly}
               pathname={pathname}
               isMember={isMember}
               isOwner={isOwner}

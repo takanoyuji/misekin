@@ -276,6 +276,7 @@ export type StaffWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   dailyReports?: Prisma.DailyReportListRelationFilter
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeListRelationFilter
@@ -308,6 +309,7 @@ export type StaffOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityOrderByRelationAggregateInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityOrderByRelationAggregateInput
   shifts?: Prisma.ShiftOrderByRelationAggregateInput
   dailyReports?: Prisma.DailyReportOrderByRelationAggregateInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeOrderByRelationAggregateInput
@@ -344,6 +346,7 @@ export type StaffWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   shiftAvailabilities?: Prisma.ShiftAvailabilityListRelationFilter
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityListRelationFilter
   shifts?: Prisma.ShiftListRelationFilter
   dailyReports?: Prisma.DailyReportListRelationFilter
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeListRelationFilter
@@ -418,6 +421,7 @@ export type StaffCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -448,6 +452,7 @@ export type StaffUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -478,6 +483,7 @@ export type StaffUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -508,6 +514,7 @@ export type StaffUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -841,6 +848,20 @@ export type StaffUpdateOneRequiredWithoutShiftAvailabilitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutShiftAvailabilitiesInput, Prisma.StaffUpdateWithoutShiftAvailabilitiesInput>, Prisma.StaffUncheckedUpdateWithoutShiftAvailabilitiesInput>
 }
 
+export type StaffCreateNestedOneWithoutTimeAvailabilitiesInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutTimeAvailabilitiesInput
+  connect?: Prisma.StaffWhereUniqueInput
+}
+
+export type StaffUpdateOneRequiredWithoutTimeAvailabilitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedCreateWithoutTimeAvailabilitiesInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutTimeAvailabilitiesInput
+  upsert?: Prisma.StaffUpsertWithoutTimeAvailabilitiesInput
+  connect?: Prisma.StaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutTimeAvailabilitiesInput, Prisma.StaffUpdateWithoutTimeAvailabilitiesInput>, Prisma.StaffUncheckedUpdateWithoutTimeAvailabilitiesInput>
+}
+
 export type StaffCreateNestedOneWithoutShiftsInput = {
   create?: Prisma.XOR<Prisma.StaffCreateWithoutShiftsInput, Prisma.StaffUncheckedCreateWithoutShiftsInput>
   connectOrCreate?: Prisma.StaffCreateOrConnectWithoutShiftsInput
@@ -939,6 +960,7 @@ export type StaffCreateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -968,6 +990,7 @@ export type StaffUncheckedCreateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1045,6 +1068,7 @@ export type StaffCreateWithoutOrganizationInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1074,6 +1098,7 @@ export type StaffUncheckedCreateWithoutOrganizationInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1129,6 +1154,7 @@ export type StaffCreateWithoutStaffStoresInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1158,6 +1184,7 @@ export type StaffUncheckedCreateWithoutStaffStoresInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1203,6 +1230,7 @@ export type StaffUpdateWithoutStaffStoresInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1232,6 +1260,7 @@ export type StaffUncheckedUpdateWithoutStaffStoresInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1261,6 +1290,7 @@ export type StaffCreateWithoutAttendanceEventsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1290,6 +1320,7 @@ export type StaffUncheckedCreateWithoutAttendanceEventsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1335,6 +1366,7 @@ export type StaffUpdateWithoutAttendanceEventsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1364,6 +1396,7 @@ export type StaffUncheckedUpdateWithoutAttendanceEventsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1393,6 +1426,7 @@ export type StaffCreateWithoutAttendancesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1422,6 +1456,7 @@ export type StaffUncheckedCreateWithoutAttendancesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1467,6 +1502,7 @@ export type StaffUpdateWithoutAttendancesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1496,6 +1532,7 @@ export type StaffUncheckedUpdateWithoutAttendancesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1525,6 +1562,7 @@ export type StaffCreateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1554,6 +1592,7 @@ export type StaffUncheckedCreateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1599,6 +1638,7 @@ export type StaffUpdateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1628,6 +1668,7 @@ export type StaffUncheckedUpdateWithoutCorrectionRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1657,6 +1698,7 @@ export type StaffCreateWithoutTransportationChangeRequestsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1686,6 +1728,7 @@ export type StaffUncheckedCreateWithoutTransportationChangeRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1731,6 +1774,7 @@ export type StaffUpdateWithoutTransportationChangeRequestsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1760,6 +1804,7 @@ export type StaffUncheckedUpdateWithoutTransportationChangeRequestsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1789,6 +1834,7 @@ export type StaffCreateWithoutShiftAvailabilitiesInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestCreateNestedManyWithoutStaffInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -1818,6 +1864,7 @@ export type StaffUncheckedCreateWithoutShiftAvailabilitiesInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedCreateNestedManyWithoutStaffInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -1863,6 +1910,7 @@ export type StaffUpdateWithoutShiftAvailabilitiesInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUpdateManyWithoutStaffNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -1892,6 +1940,143 @@ export type StaffUncheckedUpdateWithoutShiftAvailabilitiesInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedUpdateManyWithoutStaffNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
+  dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type StaffCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  displayName: string
+  fullName?: string | null
+  email?: string | null
+  phone?: string | null
+  employeeCode?: string | null
+  status?: $Enums.StaffStatus
+  invitedRole?: $Enums.OrganizationRole | null
+  invitedStoreIds?: Prisma.StaffCreateinvitedStoreIdsInput | string[]
+  hireDate?: Date | string | null
+  resignDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStaffInput
+  user?: Prisma.UserCreateNestedOneWithoutStaffProfilesInput
+  staffStores?: Prisma.StaffStoreCreateNestedManyWithoutStaffInput
+  attendanceEvents?: Prisma.AttendanceEventCreateNestedManyWithoutStaffInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutStaffInput
+  correctionRequests?: Prisma.CorrectionRequestCreateNestedManyWithoutStaffInput
+  transportationChangeRequests?: Prisma.TransportationChangeRequestCreateNestedManyWithoutStaffInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
+  dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
+}
+
+export type StaffUncheckedCreateWithoutTimeAvailabilitiesInput = {
+  id?: string
+  organizationId: string
+  userId?: string | null
+  displayName: string
+  fullName?: string | null
+  email?: string | null
+  phone?: string | null
+  employeeCode?: string | null
+  status?: $Enums.StaffStatus
+  invitedRole?: $Enums.OrganizationRole | null
+  invitedStoreIds?: Prisma.StaffCreateinvitedStoreIdsInput | string[]
+  hireDate?: Date | string | null
+  resignDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staffStores?: Prisma.StaffStoreUncheckedCreateNestedManyWithoutStaffInput
+  attendanceEvents?: Prisma.AttendanceEventUncheckedCreateNestedManyWithoutStaffInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStaffInput
+  correctionRequests?: Prisma.CorrectionRequestUncheckedCreateNestedManyWithoutStaffInput
+  transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedCreateNestedManyWithoutStaffInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
+  dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type StaffCreateOrConnectWithoutTimeAvailabilitiesInput = {
+  where: Prisma.StaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.StaffCreateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedCreateWithoutTimeAvailabilitiesInput>
+}
+
+export type StaffUpsertWithoutTimeAvailabilitiesInput = {
+  update: Prisma.XOR<Prisma.StaffUpdateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedUpdateWithoutTimeAvailabilitiesInput>
+  create: Prisma.XOR<Prisma.StaffCreateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedCreateWithoutTimeAvailabilitiesInput>
+  where?: Prisma.StaffWhereInput
+}
+
+export type StaffUpdateToOneWithWhereWithoutTimeAvailabilitiesInput = {
+  where?: Prisma.StaffWhereInput
+  data: Prisma.XOR<Prisma.StaffUpdateWithoutTimeAvailabilitiesInput, Prisma.StaffUncheckedUpdateWithoutTimeAvailabilitiesInput>
+}
+
+export type StaffUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStaffStatusFieldUpdateOperationsInput | $Enums.StaffStatus
+  invitedRole?: Prisma.NullableEnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole | null
+  invitedStoreIds?: Prisma.StaffUpdateinvitedStoreIdsInput | string[]
+  hireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resignDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStaffNestedInput
+  user?: Prisma.UserUpdateOneWithoutStaffProfilesNestedInput
+  staffStores?: Prisma.StaffStoreUpdateManyWithoutStaffNestedInput
+  attendanceEvents?: Prisma.AttendanceEventUpdateManyWithoutStaffNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutStaffNestedInput
+  correctionRequests?: Prisma.CorrectionRequestUpdateManyWithoutStaffNestedInput
+  transportationChangeRequests?: Prisma.TransportationChangeRequestUpdateManyWithoutStaffNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
+  dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
+  anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
+}
+
+export type StaffUncheckedUpdateWithoutTimeAvailabilitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStaffStatusFieldUpdateOperationsInput | $Enums.StaffStatus
+  invitedRole?: Prisma.NullableEnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole | null
+  invitedStoreIds?: Prisma.StaffUpdateinvitedStoreIdsInput | string[]
+  hireDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resignDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staffStores?: Prisma.StaffStoreUncheckedUpdateManyWithoutStaffNestedInput
+  attendanceEvents?: Prisma.AttendanceEventUncheckedUpdateManyWithoutStaffNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStaffNestedInput
+  correctionRequests?: Prisma.CorrectionRequestUncheckedUpdateManyWithoutStaffNestedInput
+  transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedUpdateManyWithoutStaffNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
+  shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -1922,6 +2107,7 @@ export type StaffCreateWithoutShiftsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
 }
@@ -1951,6 +2137,7 @@ export type StaffUncheckedCreateWithoutShiftsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1996,6 +2183,7 @@ export type StaffUpdateWithoutShiftsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
 }
@@ -2025,6 +2213,7 @@ export type StaffUncheckedUpdateWithoutShiftsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2053,6 +2242,7 @@ export type StaffCreateWithoutNotificationsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestCreateNestedManyWithoutStaffInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -2082,6 +2272,7 @@ export type StaffUncheckedCreateWithoutNotificationsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedCreateNestedManyWithoutStaffInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -2127,6 +2318,7 @@ export type StaffUpdateWithoutNotificationsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUpdateManyWithoutStaffNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -2156,6 +2348,7 @@ export type StaffUncheckedUpdateWithoutNotificationsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedUpdateManyWithoutStaffNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -2186,6 +2379,7 @@ export type StaffCreateWithoutAnomalyNoticesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
 }
@@ -2215,6 +2409,7 @@ export type StaffUncheckedCreateWithoutAnomalyNoticesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2260,6 +2455,7 @@ export type StaffUpdateWithoutAnomalyNoticesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
 }
@@ -2289,6 +2485,7 @@ export type StaffUncheckedUpdateWithoutAnomalyNoticesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2317,6 +2514,7 @@ export type StaffCreateWithoutAuditLogsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
@@ -2346,6 +2544,7 @@ export type StaffUncheckedCreateWithoutAuditLogsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   dailyReports?: Prisma.DailyReportUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
@@ -2391,6 +2590,7 @@ export type StaffUpdateWithoutAuditLogsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -2420,6 +2620,7 @@ export type StaffUncheckedUpdateWithoutAuditLogsInput = {
   transportationChangeRequests?: Prisma.TransportationChangeRequestUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -2450,6 +2651,7 @@ export type StaffCreateWithoutDailyReportsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeCreateNestedManyWithoutStaffInput
 }
@@ -2479,6 +2681,7 @@ export type StaffUncheckedCreateWithoutDailyReportsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutStaffInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutStaffInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedCreateNestedManyWithoutStaffInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedCreateNestedManyWithoutStaffInput
   shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutStaffInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2524,6 +2727,7 @@ export type StaffUpdateWithoutDailyReportsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
 }
@@ -2553,6 +2757,7 @@ export type StaffUncheckedUpdateWithoutDailyReportsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2599,6 +2804,7 @@ export type StaffUpdateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -2628,6 +2834,7 @@ export type StaffUncheckedUpdateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -2693,6 +2900,7 @@ export type StaffUpdateWithoutOrganizationInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUpdateManyWithoutStaffNestedInput
@@ -2722,6 +2930,7 @@ export type StaffUncheckedUpdateWithoutOrganizationInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutStaffNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutStaffNestedInput
   shiftAvailabilities?: Prisma.ShiftAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
+  timeAvailabilities?: Prisma.ShiftTimeAvailabilityUncheckedUpdateManyWithoutStaffNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutStaffNestedInput
   dailyReports?: Prisma.DailyReportUncheckedUpdateManyWithoutStaffNestedInput
   anomalyNotices?: Prisma.AttendanceAnomalyNoticeUncheckedUpdateManyWithoutStaffNestedInput
@@ -2759,6 +2968,7 @@ export type StaffCountOutputType = {
   auditLogs: number
   notifications: number
   shiftAvailabilities: number
+  timeAvailabilities: number
   shifts: number
   dailyReports: number
   anomalyNotices: number
@@ -2773,6 +2983,7 @@ export type StaffCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   auditLogs?: boolean | StaffCountOutputTypeCountAuditLogsArgs
   notifications?: boolean | StaffCountOutputTypeCountNotificationsArgs
   shiftAvailabilities?: boolean | StaffCountOutputTypeCountShiftAvailabilitiesArgs
+  timeAvailabilities?: boolean | StaffCountOutputTypeCountTimeAvailabilitiesArgs
   shifts?: boolean | StaffCountOutputTypeCountShiftsArgs
   dailyReports?: boolean | StaffCountOutputTypeCountDailyReportsArgs
   anomalyNotices?: boolean | StaffCountOutputTypeCountAnomalyNoticesArgs
@@ -2847,6 +3058,13 @@ export type StaffCountOutputTypeCountShiftAvailabilitiesArgs<ExtArgs extends run
 /**
  * StaffCountOutputType without action
  */
+export type StaffCountOutputTypeCountTimeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
+}
+
+/**
+ * StaffCountOutputType without action
+ */
 export type StaffCountOutputTypeCountShiftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ShiftWhereInput
 }
@@ -2893,6 +3111,7 @@ export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   auditLogs?: boolean | Prisma.Staff$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Staff$notificationsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Staff$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Staff$timeAvailabilitiesArgs<ExtArgs>
   shifts?: boolean | Prisma.Staff$shiftsArgs<ExtArgs>
   dailyReports?: boolean | Prisma.Staff$dailyReportsArgs<ExtArgs>
   anomalyNotices?: boolean | Prisma.Staff$anomalyNoticesArgs<ExtArgs>
@@ -2972,6 +3191,7 @@ export type StaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   auditLogs?: boolean | Prisma.Staff$auditLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Staff$notificationsArgs<ExtArgs>
   shiftAvailabilities?: boolean | Prisma.Staff$shiftAvailabilitiesArgs<ExtArgs>
+  timeAvailabilities?: boolean | Prisma.Staff$timeAvailabilitiesArgs<ExtArgs>
   shifts?: boolean | Prisma.Staff$shiftsArgs<ExtArgs>
   dailyReports?: boolean | Prisma.Staff$dailyReportsArgs<ExtArgs>
   anomalyNotices?: boolean | Prisma.Staff$anomalyNoticesArgs<ExtArgs>
@@ -2999,6 +3219,7 @@ export type $StaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     shiftAvailabilities: Prisma.$ShiftAvailabilityPayload<ExtArgs>[]
+    timeAvailabilities: Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>[]
     shifts: Prisma.$ShiftPayload<ExtArgs>[]
     dailyReports: Prisma.$DailyReportPayload<ExtArgs>[]
     anomalyNotices: Prisma.$AttendanceAnomalyNoticePayload<ExtArgs>[]
@@ -3432,6 +3653,7 @@ export interface Prisma__StaffClient<T, Null = never, ExtArgs extends runtime.Ty
   auditLogs<T extends Prisma.Staff$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Staff$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shiftAvailabilities<T extends Prisma.Staff$shiftAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$shiftAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  timeAvailabilities<T extends Prisma.Staff$timeAvailabilitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$timeAvailabilitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftTimeAvailabilityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shifts<T extends Prisma.Staff$shiftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dailyReports<T extends Prisma.Staff$dailyReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$dailyReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   anomalyNotices<T extends Prisma.Staff$anomalyNoticesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$anomalyNoticesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceAnomalyNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4089,6 +4311,30 @@ export type Staff$shiftAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.ShiftAvailabilityScalarFieldEnum | Prisma.ShiftAvailabilityScalarFieldEnum[]
+}
+
+/**
+ * Staff.timeAvailabilities
+ */
+export type Staff$timeAvailabilitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShiftTimeAvailability
+   */
+  select?: Prisma.ShiftTimeAvailabilitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShiftTimeAvailability
+   */
+  omit?: Prisma.ShiftTimeAvailabilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShiftTimeAvailabilityInclude<ExtArgs> | null
+  where?: Prisma.ShiftTimeAvailabilityWhereInput
+  orderBy?: Prisma.ShiftTimeAvailabilityOrderByWithRelationInput | Prisma.ShiftTimeAvailabilityOrderByWithRelationInput[]
+  cursor?: Prisma.ShiftTimeAvailabilityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShiftTimeAvailabilityScalarFieldEnum | Prisma.ShiftTimeAvailabilityScalarFieldEnum[]
 }
 
 /**
