@@ -223,7 +223,7 @@ export function TimeShiftBoard(props: Props) {
                   <th
                     key={c.id}
                     scope="col"
-                    className="min-w-[6.5rem] border-b border-l border-border px-2 py-2 text-left font-medium"
+                    className="min-w-[7.5rem] border-b border-l border-border px-2 py-2 text-left font-medium"
                   >
                     {c.displayName}
                   </th>
@@ -260,14 +260,14 @@ export function TimeShiftBoard(props: Props) {
                             a.type === "UNAVAILABLE" || !a.start || !a.end ? (
                               <span className="text-muted-foreground">入れない</span>
                             ) : (
-                              <span className="rounded-sm border border-green-300 bg-green-50 px-1 font-numeric text-green-800">
+                              <span className="whitespace-nowrap rounded-sm border border-green-300 bg-green-50 px-1 font-numeric text-green-800">
                                 {formatBusinessRange(a.start, a.end, dayChange)}
                               </span>
                             )
                           ) : null}
                           {s && (
                             <span
-                              className={`rounded-sm px-1 font-numeric font-medium ${
+                              className={`whitespace-nowrap rounded-sm px-1 font-numeric font-medium ${
                                 s.status === "PUBLISHED"
                                   ? "bg-blue-600 text-white"
                                   : "border border-dashed border-amber-500 bg-amber-50 text-amber-900"
