@@ -17,17 +17,19 @@ import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
 import { AvailabilityBoard } from "./availability-board";
 import { TimeAvailabilityForm } from "./time-availability-form";
 import { instantToTime } from "@/lib/business/time-shift";
+import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
 
-/** 時刻で組む店（星狼）だけの人は「入れる時間」。title は静的に決められないので generateMetadata で */
+/** 時刻で組む店（星狼）だけの人は「入れる時間」 */
 export async function generateMetadata(): Promise<Metadata> {
   const session = await auth();
   if (!session?.user?.id) return { title: "シフト希望" };
-  const stores = await db.staffStore.findMany({
-    where: { isActive: true, staff: { userId: session.user.id } },
-    select: { store: { select: { timeBasedShifts: true } } },
-  });
-  const allTime = stores.length > 0 && stores.every((s) => s.store.timeBasedShifts);
-  return { title: allTime ? "入れる時間" : "シフト希望" };
+  const orgId = await resolveActiveOrganizationId(
+    session.user.id,
+    (session as { activeOrganizationId?: string | null }).activeOrganizationId ?? null
+  );
+  if (!orgId) return { title: "シフト希望" };
+  const only = await isTimeBasedShiftsOnly(session.user.id, orgId, "MEMBER");
+  return { title: only ? "入れる時間" : "シフト希望" };
 }
 
 const TZ = "Asia/Tokyo";

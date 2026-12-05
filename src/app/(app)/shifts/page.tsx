@@ -3,7 +3,11 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin, getAccessibleStoreIds } from "@/lib/auth/permissions";
-import { resolveActiveOrganizationId } from "@/lib/auth/active-org";
+import {
+  getOrganizationRole,
+  resolveActiveOrganizationId,
+} from "@/lib/auth/active-org";
+import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
 import { PageHeader } from "@/components/common/page-header";
 import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
@@ -23,9 +27,19 @@ import { HeadcountPanel } from "./headcount-panel";
 import { getHeadcountGrid } from "@/lib/business/headcount-server";
 import { TimeShiftsView } from "./time-shifts-view";
 
-export const metadata: Metadata = {
-  title: "シフト管理",
-};
+/** 見る店がすべて時刻で組む出演予定の店（星狼）なら「出演予定」 */
+export async function generateMetadata(): Promise<Metadata> {
+  const session = await auth();
+  if (!session?.user?.id) return { title: "シフト管理" };
+  const orgId = await resolveActiveOrganizationId(
+    session.user.id,
+    (session as { activeOrganizationId?: string | null }).activeOrganizationId ?? null
+  );
+  if (!orgId) return { title: "シフト管理" };
+  const role = await getOrganizationRole(session.user.id, orgId);
+  const only = await isTimeBasedShiftsOnly(session.user.id, orgId, role);
+  return { title: only ? "出演予定" : "シフト管理" };
+}
 
 const TZ = "Asia/Tokyo";
 
