@@ -1,6 +1,6 @@
 "use client";
 
-/** 入れる時間の「時間の型」（Store.timeShiftPresets）。時刻で組む出演予定の店だけに出す */
+/** 入れる時間の「時間の型」（Store.timeShiftPresets）。時刻で組む在店予定の店だけに出す */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, Loader2 } from "lucide-react";

@@ -35,7 +35,7 @@ export default async function AppLayout({
   let staffTerm = "スタッフ";
   // 退勤の日報を使う店舗がある組織だけ、管理メニューに「日報」を出す
   let showDailyReports = false;
-  // 見る店がすべて時刻で組む出演予定の店（星狼）なら、メニューから「シフト」の言葉を外す
+  // 見る店がすべて時刻で組む在店予定の店（星狼）なら、メニューから「シフト」の言葉を外す
   let timeBasedShiftsOnly = false;
   if (activeOrgId) {
     const org = await db.organization.findUnique({

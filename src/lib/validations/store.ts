@@ -29,7 +29,7 @@ export const createStoreSchema = z.object({
     .optional(),
   /** 同じ営業日に退勤後もう一度出勤できるか（VLLの遠隔推し活） */
   allowMultipleClockIns: z.boolean().optional(),
-  /** 時刻で組む出演予定（星狼）。docs/requirements.md 3.11 */
+  /** 時刻で組む在店予定（星狼）。docs/requirements.md 3.11 */
   timeBasedShifts: z.boolean().optional(),
 });
 

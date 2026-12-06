@@ -163,7 +163,7 @@ export default async function StoreDetailPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* 入れる時間の型（時刻で組む出演予定の店だけ。星狼） */}
+        {/* 入れる時間の型（時刻で組む在店予定の店だけ。星狼） */}
         {store.timeBasedShifts && (
           <section>
             <div className="rounded-xl border border-border bg-card shadow-sm">

@@ -183,7 +183,7 @@ export default async function MyShiftsPage() {
     }),
   ]);
 
-  // 時刻で組む店: 入れる時間と、公開された出演予定（今日以降）
+  // 時刻で組む店: 入れる時間と、公開された在店予定（今日以降）
   const [timeAvailabilities, timeShifts] = timeStoreIds.length
     ? await Promise.all([
         db.shiftTimeAvailability.findMany({
@@ -223,7 +223,7 @@ export default async function MyShiftsPage() {
         title={onlyTimeStores ? "入れる時間" : "シフト希望"}
         description={
           onlyTimeStores
-            ? "入れる日と時間を出してください。お店がこれをもとに出演予定を組みます。"
+            ? "入れる日と時間を出してください。お店がこれをもとに在店予定を組みます。"
             : "勤務できる日・できない日を提出します。管理者がこれを見てシフトを組みます。"
         }
       />

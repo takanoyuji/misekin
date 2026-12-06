@@ -1,9 +1,9 @@
 /**
- * 公開済みの出演予定（読み取り専用）。星狼HP（concafe-app）のマイページに「出演予定」を出すための口。
+ * 公開済みの在店予定（読み取り専用）。星狼HP（concafe-app）のマイページに「在店予定」を出すための口。
  * 仕様の正は docs/api-spec.md の「GET /api/v1/shifts」。
  *
  * - 認証は他の /api/v1 と同じ APIキー（Bearer）。店舗スコープの外は 403
- * - 返すのは「時刻で組む出演予定」の店（Store.timeBasedShifts）の PUBLISHED だけ。
+ * - 返すのは「時刻で組む在店予定」の店（Store.timeBasedShifts）の PUBLISHED だけ。
  *   下書き・取消・フラグの無い店（VLL など）のシフトは返さない
  * - キャストの対応は staffEmployeeCode（みせ勤の社員コード ＝ concafe の castCode。給与連携と同じ名寄せ）
  */
@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
       return err(403, "FORBIDDEN", "指定された店舗へのアクセス権がありません");
     }
 
-    // スコープ内で「時刻で組む出演予定」の店だけ
+    // スコープ内で「時刻で組む在店予定」の店だけ
     const stores = await db.store.findMany({
       where: {
         organizationId: apiKey.organizationId,
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
       select: { id: true, name: true, timezone: true, dayChangeHour: true, dayChangeMinute: true },
     });
     if (storeId && stores.length === 0) {
-      return err(404, "NOT_FOUND", "出演予定を使っている店舗ではありません");
+      return err(404, "NOT_FOUND", "在店予定を使っている店舗ではありません");
     }
 
     // 期間の既定は「今日（最初の店の営業日）から31日」

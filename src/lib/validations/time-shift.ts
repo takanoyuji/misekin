@@ -27,7 +27,7 @@ export const timeAvailabilitySubmitSchema = z.object({
     .max(62),
 });
 
-/** 管理者が出演予定を作る・直す（1キャスト・1営業日・1区間） */
+/** 管理者が在店予定を作る・直す（1キャスト・1営業日・1区間） */
 export const timeShiftUpsertSchema = z.object({
   storeId: z.string().cuid(),
   staffId: z.string().cuid(),

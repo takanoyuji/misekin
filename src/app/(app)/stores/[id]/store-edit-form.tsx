@@ -241,7 +241,7 @@ export function StoreEditForm({ store, organizationId }: StoreEditFormProps) {
         </p>
       </div>
 
-      {/* 時刻で組む出演予定（星狼） */}
+      {/* 時刻で組む在店予定（星狼） */}
       <div className="space-y-1">
         <label className="flex items-center gap-2 text-sm font-medium text-foreground">
           <input
@@ -250,10 +250,10 @@ export function StoreEditForm({ store, organizationId }: StoreEditFormProps) {
             defaultChecked={store.timeBasedShifts}
             className="size-4 rounded border-input"
           />
-          入れる時間を時刻で出してもらい、出演予定を時刻で組む
+          入れる時間を時刻で出してもらい、在店予定を時刻で組む
         </label>
         <p className="text-xs text-muted-foreground">
-          時間帯（早番・遅番など）ごとの希望の代わりに、キャストが日ごとに入れる時間（30分単位）を出し、店がそれを見て出演予定を組みます。画面の言葉も「シフト」ではなく「入れる時間」「出演予定」になります（業務委託の店向け）。
+          時間帯（早番・遅番など）ごとの希望の代わりに、キャストが日ごとに入れる時間（30分単位）を出し、店がそれを見て在店予定を組みます。画面の言葉も「シフト」ではなく「入れる時間」「在店予定」になります（業務委託の店向け）。
         </p>
       </div>
 

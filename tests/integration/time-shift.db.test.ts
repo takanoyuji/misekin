@@ -1,5 +1,5 @@
 /**
- * 時刻で組む出演予定（Store.timeBasedShifts。星狼）を実DBで通す。
+ * 時刻で組む在店予定（Store.timeBasedShifts。星狼）を実DBで通す。
  * 自分用の店舗2つ（フラグあり / なし）・キャスト1人・APIキーを作り、終わったら消す。
  *
  * 実行には seed 済みの Postgres が要る（migrations.sql まで流したもの）:
@@ -43,7 +43,7 @@ function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
+describe.skipIf(!HAS_DB)("時刻で組む在店予定（実DB）", () => {
   const tag = `xl-test-${Date.now()}`;
   let organizationId = "";
   let adminUserId = "";
@@ -227,7 +227,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
   });
 
   // ------------------------------------------------------------
-  // 管理者: 出演予定
+  // 管理者: 在店予定
   // ------------------------------------------------------------
 
   it("入れる時間どおりに下書きを作る: AVAILABLE の日だけ・既にある日は触らない", async () => {
@@ -256,7 +256,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
     expect(shifts.every((s) => s.slotId === null)).toBe(true);
   });
 
-  it("出演予定を30分単位で直す・作る。下書きの間は変更回数を数えない", async () => {
+  it("在店予定を30分単位で直す・作る。下書きの間は変更回数を数えない", async () => {
     asUser(adminUserId);
     const r = await upsertTimeShift(organizationId, {
       storeId: timeStoreId,
@@ -281,7 +281,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
     expect(bad.error).toBeTruthy();
   });
 
-  it("フラグの無い店では出演予定を作れない", async () => {
+  it("フラグの無い店では在店予定を作れない", async () => {
     asUser(adminUserId);
     const r = await upsertTimeShift(organizationId, {
       storeId: slotStoreId,
@@ -337,7 +337,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
     expect(s2.status).toBe("PUBLISHED");
     expect(s2.revisionCount).toBe(1);
     expect(
-      await db.auditLog.count({ where: { targetId: s2.id, reason: "公開済みの出演予定の変更" } })
+      await db.auditLog.count({ where: { targetId: s2.id, reason: "公開済みの在店予定の変更" } })
     ).toBe(1);
 
     // 公開後の取消
@@ -438,7 +438,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
     expect((st2.timeShiftPresets as unknown[]).length).toBe(3);
   });
 
-  it("店をまたぐ重なり: ほかの店の出演予定と重なると保存したうえで知らせる", async () => {
+  it("店をまたぐ重なり: ほかの店の在店予定と重なると保存したうえで知らせる", async () => {
     asUser(adminUserId);
     // 星狼2 の d1 に 19:00〜23:00。星狼の d1（18:30〜21:30 公開済み）と、
     // 従来の店で API のテストのときに公開した d1 19:00〜23:00 の両方と重なる

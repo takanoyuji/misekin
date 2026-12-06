@@ -27,7 +27,7 @@ import { HeadcountPanel } from "./headcount-panel";
 import { getHeadcountGrid } from "@/lib/business/headcount-server";
 import { TimeShiftsView } from "./time-shifts-view";
 
-/** 見る店がすべて時刻で組む出演予定の店（星狼）なら「出演予定」 */
+/** 見る店がすべて時刻で組む在店予定の店（星狼）なら「在店予定」 */
 export async function generateMetadata(): Promise<Metadata> {
   const session = await auth();
   if (!session?.user?.id) return { title: "シフト管理" };
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!orgId) return { title: "シフト管理" };
   const role = await getOrganizationRole(session.user.id, orgId);
   const only = await isTimeBasedShiftsOnly(session.user.id, orgId, role);
-  return { title: only ? "出演予定" : "シフト管理" };
+  return { title: only ? "在店予定" : "シフト管理" };
 }
 
 const TZ = "Asia/Tokyo";
@@ -95,7 +95,7 @@ export default async function ShiftsPage({
   const params = await searchParams;
   const storeId = params.storeId ?? stores[0]?.id ?? "";
 
-  // 時刻で組む店（星狼）は、時間帯ごとの割当てではなく出演予定の表を出す
+  // 時刻で組む店（星狼）は、時間帯ごとの割当てではなく在店予定の表を出す
   const selectedStore = stores.find((s) => s.id === storeId);
   if (selectedStore?.timeBasedShifts) {
     return (

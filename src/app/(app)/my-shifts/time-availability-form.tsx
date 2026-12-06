@@ -4,8 +4,8 @@
  * 入れる時間の提出（Store.timeBasedShifts の店。星狼）。
  * 日ごとに、店の「時間の型」から1つ選ぶか、「その他」で始まり〜終わりを30分単位で選ぶか、「入れない」。
  * 何も選ばなかった日は「入れない」で保存する。
- * ほかの星狼の店に出した入れる時間・出演予定と重なる日は、その場で知らせる（止めはしない）。
- * 店が公開した出演予定も同じ画面に出す。仕様: docs/requirements.md 3.11
+ * ほかの星狼の店に出した入れる時間・在店予定と重なる日は、その場で知らせる（止めはしない）。
+ * 店が公開した在店予定も同じ画面に出す。仕様: docs/requirements.md 3.11
  */
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -73,7 +73,7 @@ interface DayDraft {
   end: string;
 }
 
-/** ほかの店の入れる時間・出演予定（重なりの知らせ用） */
+/** ほかの店の入れる時間・在店予定（重なりの知らせ用） */
 interface OtherItem {
   storeName: string;
   businessDate: string;
@@ -101,7 +101,7 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
   const myShifts = publishedShifts.filter((s) => s.storeId === store.id);
   const nameOf = new Map(stores.map((s) => [s.id, s]));
 
-  // この店以外の、入れる時間（入れる日だけ）と公開済みの出演予定
+  // この店以外の、入れる時間（入れる日だけ）と公開済みの在店予定
   const others: OtherItem[] = [
     ...availabilities
       .filter((a) => a.storeId !== store.id && a.type !== "UNAVAILABLE" && a.startAt && a.endAt)
@@ -154,21 +154,21 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
         </div>
       )}
 
-      {/* 出演予定（店が公開したもの） */}
+      {/* 在店予定（店が公開したもの） */}
       <section
         aria-labelledby={`plan-${store.id}`}
         className="rounded-xl border border-border bg-card p-5 shadow-sm"
       >
         <h2 id={`plan-${store.id}`} className="flex items-center gap-2 text-base font-semibold">
           <CalendarCheck className="size-4 text-primary" aria-hidden="true" />
-          出演予定
+          在店予定
           {stores.length > 1 && (
             <span className="text-sm font-normal text-muted-foreground">（{store.name}）</span>
           )}
         </h2>
         {myShifts.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            公開された出演予定はまだありません。
+            公開された在店予定はまだありません。
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-border text-sm" data-testid="published-time-shifts">
@@ -281,7 +281,7 @@ function PeriodForm({
     update(days[index].date, { ...prev });
   }
 
-  /** その日の選択が、ほかの店の入れる時間・出演予定と重なるか */
+  /** その日の選択が、ほかの店の入れる時間・在店予定と重なるか */
   function overlapsFor(date: string): OtherItem[] {
     const t = timesOf(draft[date], presets);
     if (!t) return [];
@@ -428,7 +428,7 @@ function PeriodForm({
                 >
                   <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                   {o.kind === "shift"
-                    ? `${o.storeName}の出演予定 ${o.label} と重なっています`
+                    ? `${o.storeName}の在店予定 ${o.label} と重なっています`
                     : `${o.storeName}にも ${o.label} を出しています（同じ時間に入れるのはどちらか1店です）`}
                 </p>
               ))}

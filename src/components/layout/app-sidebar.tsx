@@ -131,7 +131,7 @@ function SidebarContent({
   const adminNavItems = buildAdminNavItems(
     staffTerm,
     showDailyReports,
-    timeBasedShiftsOnly ? "出演予定" : "シフト管理"
+    timeBasedShiftsOnly ? "在店予定" : "シフト管理"
   );
   const navItems = isMember
     ? buildMemberNavItems(timeBasedShiftsOnly ? "入れる時間" : "シフト希望")
@@ -179,7 +179,7 @@ interface AppSidebarProps {
   /** 業態版による呼び方（キャスト / スタッフ） */
   staffTerm?: string;
   showDailyReports?: boolean;
-  /** 見られる店がすべて「時刻で組む出演予定」の店か（Store.timeBasedShifts） */
+  /** 見られる店がすべて「時刻で組む在店予定」の店か（Store.timeBasedShifts） */
   timeBasedShiftsOnly?: boolean;
 }
 

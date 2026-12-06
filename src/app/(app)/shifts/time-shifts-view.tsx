@@ -1,6 +1,6 @@
 /**
- * 出演予定づくり（Store.timeBasedShifts の店。星狼）。/shifts で選んだ店がこのモードのときに出す。
- * キャストが出した「入れる時間」を日×キャストの表で見ながら、出演予定を30分単位で組んで公開する。
+ * 在店予定づくり（Store.timeBasedShifts の店。星狼）。/shifts で選んだ店がこのモードのときに出す。
+ * キャストが出した「入れる時間」を日×キャストの表で見ながら、在店予定を30分単位で組んで公開する。
  * 仕様: docs/requirements.md 3.11
  */
 import Link from "next/link";
@@ -97,7 +97,7 @@ export async function TimeShiftsView({
     }),
   ]);
 
-  // 同じキャストのほかの店の出演予定（店をまたぐ重なりを表で知らせる）
+  // 同じキャストのほかの店の在店予定（店をまたぐ重なりを表で知らせる）
   const castIds = staffStores.map((ss) => ss.staff.id);
   const otherShifts = castIds.length
     ? await db.shift.findMany({
@@ -129,8 +129,8 @@ export async function TimeShiftsView({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="出演予定"
-        description="キャストが出した入れる時間を見ながら出演予定を組み、公開します。公開するとキャストの画面に出ます。"
+        title="在店予定"
+        description="キャストが出した入れる時間を見ながら在店予定を組み、公開します。公開するとキャストの画面に出ます。"
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 出演予定の表（日×キャスト）。セルを押すと、その日のそのキャストの出演予定を30分単位で作る・直す・消す。
+ * 在店予定の表（日×キャスト）。セルを押すと、その日のそのキャストの在店予定を30分単位で作る・直す・消す。
  * 仕様: docs/requirements.md 3.11
  */
 import { useMemo, useState, useTransition } from "react";
@@ -49,7 +49,7 @@ interface ShiftCell {
   startAt: string; // ISO
   endAt: string; // ISO
 }
-/** 同じキャストのほかの店の出演予定 */
+/** 同じキャストのほかの店の在店予定 */
 interface OtherShift {
   staffId: string;
   businessDate: string;
@@ -137,7 +137,7 @@ export function TimeShiftBoard(props: Props) {
 
   function fill() {
     run(
-      `入れる時間をそのまま出演予定（下書き）にします。すでに予定がある日はそのままです。\n対象 ${fillable}件`,
+      `入れる時間をそのまま在店予定（下書き）にします。すでに予定がある日はそのままです。\n対象 ${fillable}件`,
       async () => {
         const r = await fillTimeShiftsFromAvailability(organizationId, { storeId, from, to });
         return r.error
@@ -146,7 +146,7 @@ export function TimeShiftBoard(props: Props) {
               ok:
                 `下書きを${r.createdCount ?? 0}件作りました` +
                 (r.overlapCount
-                  ? `。うち${r.overlapCount}件はほかの店の出演予定と重なっています（表の⚠）`
+                  ? `。うち${r.overlapCount}件はほかの店の在店予定と重なっています（表の⚠）`
                   : ""),
             };
       }
@@ -229,11 +229,11 @@ export function TimeShiftBoard(props: Props) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm border border-dashed border-amber-500 bg-amber-50" />
-          出演予定（下書き）
+          在店予定（下書き）
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm bg-blue-600" />
-          出演予定（公開済み）
+          在店予定（公開済み）
         </span>
       </div>
 
@@ -291,7 +291,7 @@ export function TimeShiftBoard(props: Props) {
                           onClick={() =>
                             setEditing({ cast: c, day: d, availability: a, shift: s, others: elsewhere })
                           }
-                          aria-label={`${d.label} ${c.displayName} の出演予定を編集`}
+                          aria-label={`${d.label} ${c.displayName} の在店予定を編集`}
                           className="flex min-h-12 w-full flex-col items-start gap-1 px-1.5 py-1.5 text-left hover:bg-muted/60"
                         >
                           {a ? (
@@ -324,7 +324,7 @@ export function TimeShiftBoard(props: Props) {
                                   clash ? "font-medium text-amber-800" : "text-muted-foreground"
                                 }`}
                                 data-overlap={clash ? "1" : undefined}
-                                title={clash ? "ほかの店の出演予定と重なっています" : "ほかの店の出演予定"}
+                                title={clash ? "ほかの店の在店予定と重なっています" : "ほかの店の在店予定"}
                               >
                                 {clash && <TriangleAlert className="size-3" aria-hidden="true" />}
                                 {o.storeName} {o.label}
@@ -417,7 +417,7 @@ function ShiftDialog({
     if (!shift) return;
     if (
       shift.status === "PUBLISHED" &&
-      !window.confirm("公開済みの出演予定を取り消します。キャストの画面から消えます。")
+      !window.confirm("公開済みの在店予定を取り消します。キャストの画面から消えます。")
     )
       return;
     setError(null);
@@ -443,7 +443,7 @@ function ShiftDialog({
                 {cast.displayName}
               </Dialog.Title>
               <Dialog.Description className="text-sm text-muted-foreground">
-                {day.label} の出演予定
+                {day.label} の在店予定
                 {shift && (shift.status === "PUBLISHED" ? "（公開済み）" : "（下書き）")}
               </Dialog.Description>
             </div>
@@ -525,7 +525,7 @@ function ShiftDialog({
               {editing.others.map((o, i) => (
                 <li key={i} className="flex items-center gap-1">
                   <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
-                  この日は{o.storeName}の出演予定（{o.status === "PUBLISHED" ? "公開済み" : "下書き"}）
+                  この日は{o.storeName}の在店予定（{o.status === "PUBLISHED" ? "公開済み" : "下書き"}）
                   {o.label} があります
                 </li>
               ))}

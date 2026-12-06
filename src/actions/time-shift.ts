@@ -1,11 +1,11 @@
 "use server";
 
 /**
- * 時刻で組む出演予定（Store.timeBasedShifts。星狼 2026-12-05）。
+ * 時刻で組む在店予定（Store.timeBasedShifts。星狼 2026-12-05）。
  * 仕様の正は docs/requirements.md 3.11。フラグの無い店では全部エラーを返し、何も書かない。
  *
  * - キャスト: 日ごとの「入れる時間」（30分単位・1日1区間）を期間ぶんまとめて出す
- * - 管理者: 入れる時間を見ながら出演予定（Shift の startAt/endAt）を作る・直す・消す・公開する
+ * - 管理者: 入れる時間を見ながら在店予定（Shift の startAt/endAt）を作る・直す・消す・公開する
  *   公開後に直すと revisionCount を数え、監査ログを残す（従来のシフトと同じ）。
  *   公開後に消すと行は消さず CANCELLED にする（キャストの画面と API から消え、記録は残る）
  */
@@ -38,7 +38,7 @@ interface ActionResult {
   success?: boolean;
   error?: string;
   data?: unknown;
-  /** 保存はしたが知らせたいこと（他店の出演予定との重なりなど） */
+  /** 保存はしたが知らせたいこと（他店の在店予定との重なりなど） */
   warnings?: string[];
 }
 
@@ -165,7 +165,7 @@ export async function submitTimeAvailability(
 }
 
 // ------------------------------------------------------------
-// 管理者: 出演予定
+// 管理者: 在店予定
 // ------------------------------------------------------------
 
 async function assertTimeStoreAccess(
@@ -192,7 +192,7 @@ async function assertTimeStoreAccess(
 }
 
 /**
- * 同じキャストの、ほかの店の出演予定（下書き・公開済み）のうち、指定の区間と重なるもの。
+ * 同じキャストの、ほかの店の在店予定（下書き・公開済み）のうち、指定の区間と重なるもの。
  * 店をまたいで同じ時間に入れてしまうのを知らせるため（止めはしない）。
  */
 async function otherStoreOverlaps(
@@ -226,7 +226,7 @@ async function otherStoreOverlaps(
       out.push({
         staffId: i.staffId,
         businessDate: i.businessDate,
-        text: `${shortDate(i.businessDate)} は${o.store.name}の出演予定 ${formatBusinessRange(
+        text: `${shortDate(i.businessDate)} は${o.store.name}の在店予定 ${formatBusinessRange(
           instantToTime(o.startAt, tz),
           instantToTime(o.endAt, tz),
           o.store
@@ -244,7 +244,7 @@ function addDays(date: string, days: number): string {
 }
 
 /**
- * 出演予定を作る・直す（1キャスト・1営業日に1区間）。
+ * 在店予定を作る・直す（1キャスト・1営業日に1区間）。
  * その日に取消以外の予定があれば時刻を直し、無ければ下書きで作る。
  * 公開済みを直したら変更回数を数え、監査ログを残す。
  */
@@ -329,7 +329,7 @@ export async function upsertTimeShift(
         targetId: existing.id,
         staffId,
         storeId,
-        reason: "公開済みの出演予定の変更",
+        reason: "公開済みの在店予定の変更",
         before: { startAt: existing.startAt, endAt: existing.endAt },
         after: { startAt: iv.startAt, endAt: iv.endAt },
       });
@@ -338,12 +338,12 @@ export async function upsertTimeShift(
     revalidatePath("/my-shifts");
     return { success: true, data: { shiftId: existing.id }, warnings };
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : "出演予定の保存に失敗しました" };
+    return { error: error instanceof Error ? error.message : "在店予定の保存に失敗しました" };
   }
 }
 
 /**
- * 出演予定を消す。下書きは行ごと消す。公開済みは取消（CANCELLED）にして変更回数を数える。
+ * 在店予定を消す。下書きは行ごと消す。公開済みは取消（CANCELLED）にして変更回数を数える。
  */
 export async function removeTimeShift(
   organizationId: string,
@@ -357,7 +357,7 @@ export async function removeTimeShift(
       where: { id: shiftId, organizationId },
       select: { id: true, storeId: true, staffId: true, status: true },
     });
-    if (!shift) return { error: "出演予定が見つかりません" };
+    if (!shift) return { error: "在店予定が見つかりません" };
     await assertTimeStoreAccess(session.user.id, organizationId, shift.storeId);
 
     if (shift.status === "DRAFT") {
@@ -375,19 +375,19 @@ export async function removeTimeShift(
         targetId: shiftId,
         staffId: shift.staffId,
         storeId: shift.storeId,
-        reason: "公開済みの出演予定の取消",
+        reason: "公開済みの在店予定の取消",
       });
     }
     revalidatePath("/shifts");
     revalidatePath("/my-shifts");
     return { success: true };
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : "出演予定の削除に失敗しました" };
+    return { error: error instanceof Error ? error.message : "在店予定の削除に失敗しました" };
   }
 }
 
 /**
- * 期間内の「入れる時間」を、そのまま出演予定の下書きにする。
+ * 期間内の「入れる時間」を、そのまま在店予定の下書きにする。
  * すでに予定（下書き・公開済み）がある日は触らない。所属が外れたキャストは対象外。
  */
 export async function fillTimeShiftsFromAvailability(
@@ -473,11 +473,11 @@ export async function fillTimeShiftsFromAvailability(
       overlapCount: new Set(overlaps.map((o) => `${o.staffId}:${o.businessDate}`)).size,
     };
   } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : "出演予定の作成に失敗しました" };
+    return { error: error instanceof Error ? error.message : "在店予定の作成に失敗しました" };
   }
 }
 
-/** 期間内の下書きの出演予定を公開する。公開するとキャストの画面と API に出る */
+/** 期間内の下書きの在店予定を公開する。公開するとキャストの画面と API に出る */
 export async function publishTimeShifts(
   organizationId: string,
   input: TimeShiftRangeInput
@@ -510,7 +510,7 @@ export async function publishTimeShifts(
       action: "ATTENDANCE_MODIFY",
       targetType: "Shift",
       storeId,
-      reason: `出演予定の公開 (${from}〜${to}, ${result.count}件)`,
+      reason: `在店予定の公開 (${from}〜${to}, ${result.count}件)`,
     });
 
     revalidatePath("/shifts");

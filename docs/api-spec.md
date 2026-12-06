@@ -108,9 +108,9 @@ POST   /api/v1/attendance          勤怠作成（書き込み権限必須）
 PATCH  /api/v1/attendance/:id      勤怠更新（書き込み権限必須）
 ```
 
-### 出演予定（時刻で組む店。2026-12-05）
+### 在店予定（時刻で組む店。2026-12-05）
 ```
-GET    /api/v1/shifts              公開済みの出演予定一覧（読み取りのみ）
+GET    /api/v1/shifts              公開済みの在店予定一覧（読み取りのみ）
 ```
 
 ### 打刻イベント
@@ -194,7 +194,7 @@ Authorization: Bearer mk_live_xxxx
 
 ### GET /api/v1/shifts
 
-公開済みの出演予定（requirements 3.11）。星狼HP（concafe-app）のマイページの「出演予定」に使う。実装 `src/app/api/v1/shifts/route.ts`。
+公開済みの在店予定（requirements 3.11）。星狼HP（concafe-app）のマイページの「在店予定」に使う。実装 `src/app/api/v1/shifts/route.ts`。
 
 - 認証: 他と同じ APIキー（`Authorization: Bearer mk_live_...`）。店舗スコープ付きのキーはスコープ内の店だけ。星狼は給与連携と同じキー `xinglang-salary`（星狼3店スコープ）でそのまま読める
 - 返すもの: `Store.timeBasedShifts` がオンの店の `PUBLISHED` だけ。下書き・取消・オフの店（VLL など）のシフトは返さない
