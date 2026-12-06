@@ -11,6 +11,8 @@ import { ShiftPeriodForm } from "./shift-period-form";
 import { DailyReportSettingsForm } from "./daily-report-settings-form";
 import { parseDailyReportProducts, parseDailyReportLocations } from "@/lib/validations/daily-report";
 import { ShiftSlotManager } from "./shift-slot-manager";
+import { TimePresetsForm } from "./time-presets-form";
+import { formatBusinessRange, parseTimePresets } from "@/lib/business/time-shift";
 import { ShiftSlotPrompt } from "./shift-slot-prompt";
 import { resolveActiveOrganizationId } from "@/lib/auth/active-org";
 import { ThemeScope } from "@/components/layout/theme-scope";
@@ -160,6 +162,23 @@ export default async function StoreDetailPage({ params }: PageProps) {
             </div>
           </div>
         </section>
+
+        {/* 入れる時間の型（時刻で組む出演予定の店だけ。星狼） */}
+        {store.timeBasedShifts && (
+          <section>
+            <div className="rounded-xl border border-border bg-card shadow-sm">
+              <div className="p-6">
+                <TimePresetsForm
+                  organizationId={orgId}
+                  storeId={store.id}
+                  initialText={parseTimePresets(store.timeShiftPresets, store)
+                    .map((p) => formatBusinessRange(p.start, p.end, store).replace("〜", "-"))
+                    .join("\n")}
+                />
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* 退勤の日報（VLL） */}
         <section>

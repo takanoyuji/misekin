@@ -171,3 +171,73 @@ export function toBusinessInterval(
 export function instantToTime(at: Date, timezone: string): string {
   return formatInTimeZone(at, timezone, "HH:mm");
 }
+
+// ------------------------------------------------------------
+// 時間の型（Store.timeShiftPresets。2026-12-06）
+// ------------------------------------------------------------
+
+export interface TimePreset {
+  start: string; // "HH:mm"
+  end: string; // "HH:mm"（切替時刻より前は翌日）
+}
+
+/**
+ * 保存値（JSON）から時間の型を読む。30分単位で営業日の中に収まるものだけ、重複を除いて順に返す。
+ * 壊れた値は黙って捨てる（画面が出なくなるより、型が減るほうがまし）。
+ */
+export function parseTimePresets(value: unknown, dc: DayChange): TimePreset[] {
+  if (!Array.isArray(value)) return [];
+  const out: TimePreset[] = [];
+  const seen = new Set<string>();
+  for (const v of value) {
+    if (!v || typeof v !== "object") continue;
+    const { start, end } = v as Record<string, unknown>;
+    if (typeof start !== "string" || typeof end !== "string") continue;
+    if (!checkBusinessRange(start, end, dc).ok) continue;
+    const key = `${start}-${end}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ start, end });
+  }
+  return out;
+}
+
+/**
+ * 「18:00-23:00, 19:00〜22:00」のような入力を型の並びにする。
+ * 区切りはカンマ・読点・改行。開始と終了の間は「-」「〜」「~」。翌日の時刻は「翌2:00」「2:00」「26:00」のどれでもよい。
+ */
+export function parseTimePresetText(
+  text: string,
+  dc: DayChange
+): { ok: true; presets: TimePreset[] } | { ok: false; error: string } {
+  const items = text
+    .split(/[,、，\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const presets: TimePreset[] = [];
+  const norm = (t: string): string | null => {
+    const m = /^翌?\s*(\d{1,2}):(\d{2})$/.exec(t.trim());
+    if (!m) return null;
+    const h = Number(m[1]) % 24;
+    return `${String(h).padStart(2, "0")}:${m[2]}`;
+  };
+  for (const item of items) {
+    const parts = item.split(/\s*[-〜~～]\s*/);
+    const start = parts.length === 2 ? norm(parts[0]) : null;
+    const end = parts.length === 2 ? norm(parts[1]) : null;
+    if (!start || !end) return { ok: false, error: `「${item}」を読めません（例: 18:00-23:00）` };
+    const check = checkBusinessRange(start, end, dc);
+    if (!check.ok) return { ok: false, error: `「${item}」: ${check.error}` };
+    if (!presets.some((p) => p.start === start && p.end === end)) presets.push({ start, end });
+  }
+  if (presets.length > 12) return { ok: false, error: "時間の型は12個までにしてください" };
+  return { ok: true, presets };
+}
+
+/** 2つの区間が重なるか（端が接するだけは重ならない） */
+export function intervalsOverlap(
+  a: { startAt: Date; endAt: Date },
+  b: { startAt: Date; endAt: Date }
+): boolean {
+  return a.startAt < b.endAt && b.startAt < a.endAt;
+}

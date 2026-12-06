@@ -3329,6 +3329,7 @@ export const StoreScalarFieldEnum = {
   dailyReportProducts: 'dailyReportProducts',
   dailyReportLocations: 'dailyReportLocations',
   timeBasedShifts: 'timeBasedShifts',
+  timeShiftPresets: 'timeShiftPresets',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

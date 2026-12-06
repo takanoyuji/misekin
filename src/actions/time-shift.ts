@@ -18,7 +18,13 @@ import { createAuditLog } from "@/lib/auth/audit";
 import { requireAdmin, canAccessStore } from "@/lib/auth/permissions";
 import { getSubmissionPeriods } from "@/lib/business/shift-period";
 import { getBusinessDate } from "@/lib/business/business-day";
-import { toBusinessInterval } from "@/lib/business/time-shift";
+import {
+  formatBusinessRange,
+  instantToTime,
+  intervalsOverlap,
+  parseTimePresetText,
+  toBusinessInterval,
+} from "@/lib/business/time-shift";
 import {
   timeAvailabilitySubmitSchema,
   timeShiftUpsertSchema,
@@ -32,6 +38,8 @@ interface ActionResult {
   success?: boolean;
   error?: string;
   data?: unknown;
+  /** 保存はしたが知らせたいこと（他店の出演予定との重なりなど） */
+  warnings?: string[];
 }
 
 const NOT_TIME_BASED = "この店舗では使えません";
@@ -184,6 +192,58 @@ async function assertTimeStoreAccess(
 }
 
 /**
+ * 同じキャストの、ほかの店の出演予定（下書き・公開済み）のうち、指定の区間と重なるもの。
+ * 店をまたいで同じ時間に入れてしまうのを知らせるため（止めはしない）。
+ */
+async function otherStoreOverlaps(
+  organizationId: string,
+  storeId: string,
+  items: { staffId: string; businessDate: string; startAt: Date; endAt: Date }[]
+): Promise<{ staffId: string; businessDate: string; text: string }[]> {
+  if (items.length === 0) return [];
+  const dates = items.map((i) => i.businessDate).sort();
+  const others = await db.shift.findMany({
+    where: {
+      organizationId,
+      storeId: { not: storeId },
+      staffId: { in: [...new Set(items.map((i) => i.staffId))] },
+      status: { in: ["DRAFT", "PUBLISHED"] },
+      // 日跨ぎで前後の営業日と重なることもあるので1日ずつ広げて取る
+      businessDate: { gte: addDays(dates[0], -1), lte: addDays(dates[dates.length - 1], 1) },
+    },
+    select: {
+      staffId: true,
+      startAt: true,
+      endAt: true,
+      store: { select: { name: true, timezone: true, dayChangeHour: true, dayChangeMinute: true } },
+    },
+  });
+  const out: { staffId: string; businessDate: string; text: string }[] = [];
+  for (const i of items) {
+    for (const o of others) {
+      if (o.staffId !== i.staffId || !intervalsOverlap(i, o)) continue;
+      const tz = o.store.timezone;
+      out.push({
+        staffId: i.staffId,
+        businessDate: i.businessDate,
+        text: `${shortDate(i.businessDate)} は${o.store.name}の出演予定 ${formatBusinessRange(
+          instantToTime(o.startAt, tz),
+          instantToTime(o.endAt, tz),
+          o.store
+        )} と重なっています`,
+      });
+    }
+  }
+  return out;
+}
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
  * 出演予定を作る・直す（1キャスト・1営業日に1区間）。
  * その日に取消以外の予定があれば時刻を直し、無ければ下書きで作る。
  * 公開済みを直したら変更回数を数え、監査ログを残す。
@@ -213,6 +273,12 @@ export async function upsertTimeShift(
     const iv = toBusinessInterval(businessDate, start, end, store.timezone, store);
     if (!iv.ok) return { error: iv.error };
 
+    const warnings = (
+      await otherStoreOverlaps(organizationId, storeId, [
+        { staffId, businessDate, startAt: iv.startAt, endAt: iv.endAt },
+      ])
+    ).map((w) => w.text);
+
     const existing = await db.shift.findFirst({
       where: { storeId, staffId, businessDate, status: { in: ["DRAFT", "PUBLISHED"] } },
       orderBy: { createdAt: "asc" },
@@ -235,14 +301,14 @@ export async function upsertTimeShift(
         select: { id: true },
       });
       revalidatePath("/shifts");
-      return { success: true, data: { shiftId: created.id } };
+      return { success: true, data: { shiftId: created.id }, warnings };
     }
 
     const unchanged =
       existing.startAt.getTime() === iv.startAt.getTime() &&
       existing.endAt.getTime() === iv.endAt.getTime() &&
       (existing.note ?? null) === (note ?? null);
-    if (unchanged) return { success: true, data: { shiftId: existing.id } };
+    if (unchanged) return { success: true, data: { shiftId: existing.id }, warnings };
 
     const isPublished = existing.status === "PUBLISHED";
     await db.shift.update({
@@ -270,7 +336,7 @@ export async function upsertTimeShift(
     }
     revalidatePath("/shifts");
     revalidatePath("/my-shifts");
-    return { success: true, data: { shiftId: existing.id } };
+    return { success: true, data: { shiftId: existing.id }, warnings };
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : "出演予定の保存に失敗しました" };
   }
@@ -327,7 +393,9 @@ export async function removeTimeShift(
 export async function fillTimeShiftsFromAvailability(
   organizationId: string,
   input: TimeShiftRangeInput
-): Promise<ActionResult & { createdCount?: number; skippedCount?: number }> {
+): Promise<
+  ActionResult & { createdCount?: number; skippedCount?: number; overlapCount?: number }
+> {
   const session = await auth();
   if (!session?.user?.id) return { error: "ログインが必要です" };
 
@@ -386,11 +454,23 @@ export async function fillTimeShiftsFromAvailability(
       });
     }
 
+    const overlaps = await otherStoreOverlaps(
+      organizationId,
+      storeId,
+      toCreate.map((a) => ({
+        staffId: a.staffId,
+        businessDate: a.businessDate,
+        startAt: a.startAt!,
+        endAt: a.endAt!,
+      }))
+    );
+
     revalidatePath("/shifts");
     return {
       success: true,
       createdCount: toCreate.length,
       skippedCount: availabilities.length - toCreate.length,
+      overlapCount: new Set(overlaps.map((o) => `${o.staffId}:${o.businessDate}`)).size,
     };
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : "出演予定の作成に失敗しました" };
@@ -441,3 +521,53 @@ export async function publishTimeShifts(
   }
 }
 
+
+// ------------------------------------------------------------
+// 管理者: 時間の型
+// ------------------------------------------------------------
+
+/**
+ * 店の「時間の型」を入れ直す。text は「18:00-23:00, 18:00-22:00」のような並び（空なら型なし）。
+ * 監査ログに前後を残す。
+ */
+export async function updateTimeShiftPresets(
+  organizationId: string,
+  storeId: string,
+  text: string
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+  if (typeof text !== "string" || text.length > 1000) return { error: "入力値が不正です" };
+
+  try {
+    const store = await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const parsed = parseTimePresetText(text, store);
+    if (!parsed.ok) return { error: parsed.error };
+
+    const before = await db.store.findUnique({
+      where: { id: storeId },
+      select: { timeShiftPresets: true },
+    });
+    await db.store.update({
+      where: { id: storeId },
+      data: { timeShiftPresets: parsed.presets as unknown as object },
+    });
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "STORE_UPDATE",
+      targetType: "Store",
+      targetId: storeId,
+      storeId,
+      before: { timeShiftPresets: before?.timeShiftPresets ?? [] },
+      after: { timeShiftPresets: parsed.presets },
+      reason: "入れる時間の型を変更",
+    });
+    revalidatePath(`/stores/${storeId}`);
+    revalidatePath("/my-shifts");
+    revalidatePath("/shifts");
+    return { success: true, data: parsed.presets };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "時間の型の保存に失敗しました" };
+  }
+}

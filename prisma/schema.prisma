@@ -197,6 +197,9 @@ model Store {
   // 「入れる時間」「出演予定」にする（業務委託のため）。オフの店（既定）は従来どおり。
   // 仕様: docs/requirements.md 3.11
   timeBasedShifts Boolean @default(false)
+  // 入れる時間・出演予定の「時間の型」。[{ start: "HH:mm", end: "HH:mm" }]（30分単位、終わり<=始まりなら翌日）。
+  // キャストは日ごとに型から1つ選ぶか「その他」で時刻を選ぶか「入れない」。専用の経路 updateTimeShiftPresets でだけ変える
+  timeShiftPresets Json @default("[]")
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

@@ -100,6 +100,7 @@ export type StoreCountAggregateOutputType = {
   dailyReportProducts: number
   dailyReportLocations: number
   timeBasedShifts: number
+  timeShiftPresets: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -181,6 +182,7 @@ export type StoreCountAggregateInputType = {
   dailyReportProducts?: true
   dailyReportLocations?: true
   timeBasedShifts?: true
+  timeShiftPresets?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -291,6 +293,7 @@ export type StoreGroupByOutputType = {
   dailyReportProducts: runtime.JsonValue
   dailyReportLocations: runtime.JsonValue
   timeBasedShifts: boolean
+  timeShiftPresets: runtime.JsonValue
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -337,6 +340,7 @@ export type StoreWhereInput = {
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
   timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
+  timeShiftPresets?: Prisma.JsonFilter<"Store">
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -379,6 +383,7 @@ export type StoreOrderByWithRelationInput = {
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
   timeBasedShifts?: Prisma.SortOrder
+  timeShiftPresets?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -425,6 +430,7 @@ export type StoreWhereUniqueInput = Prisma.AtLeast<{
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
   timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
+  timeShiftPresets?: Prisma.JsonFilter<"Store">
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -467,6 +473,7 @@ export type StoreOrderByWithAggregationInput = {
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
   timeBasedShifts?: Prisma.SortOrder
+  timeShiftPresets?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -498,6 +505,7 @@ export type StoreScalarWhereWithAggregatesInput = {
   dailyReportProducts?: Prisma.JsonWithAggregatesFilter<"Store">
   dailyReportLocations?: Prisma.JsonWithAggregatesFilter<"Store">
   timeBasedShifts?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
+  timeShiftPresets?: Prisma.JsonWithAggregatesFilter<"Store">
   isActive?: Prisma.BoolWithAggregatesFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Store"> | Date | string
@@ -520,6 +528,7 @@ export type StoreCreateInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -562,6 +571,7 @@ export type StoreUncheckedCreateInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -602,6 +612,7 @@ export type StoreUpdateInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,6 +655,7 @@ export type StoreUncheckedUpdateInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -685,6 +697,7 @@ export type StoreCreateManyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -707,6 +720,7 @@ export type StoreUpdateManyMutationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -730,6 +744,7 @@ export type StoreUncheckedUpdateManyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,6 +783,7 @@ export type StoreCountOrderByAggregateInput = {
   dailyReportProducts?: Prisma.SortOrder
   dailyReportLocations?: Prisma.SortOrder
   timeBasedShifts?: Prisma.SortOrder
+  timeShiftPresets?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1164,6 +1180,7 @@ export type StoreCreateWithoutOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1204,6 +1221,7 @@ export type StoreUncheckedCreateWithoutOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1274,6 +1292,7 @@ export type StoreScalarWhereInput = {
   dailyReportProducts?: Prisma.JsonFilter<"Store">
   dailyReportLocations?: Prisma.JsonFilter<"Store">
   timeBasedShifts?: Prisma.BoolFilter<"Store"> | boolean
+  timeShiftPresets?: Prisma.JsonFilter<"Store">
   isActive?: Prisma.BoolFilter<"Store"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Store"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Store"> | Date | string
@@ -1296,6 +1315,7 @@ export type StoreCreateWithoutClockUrlsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1337,6 +1357,7 @@ export type StoreUncheckedCreateWithoutClockUrlsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1392,6 +1413,7 @@ export type StoreUpdateWithoutClockUrlsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1433,6 +1455,7 @@ export type StoreUncheckedUpdateWithoutClockUrlsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1472,6 +1495,7 @@ export type StoreCreateWithoutStoreAdminsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1513,6 +1537,7 @@ export type StoreUncheckedCreateWithoutStoreAdminsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1568,6 +1593,7 @@ export type StoreUpdateWithoutStoreAdminsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1609,6 +1635,7 @@ export type StoreUncheckedUpdateWithoutStoreAdminsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1648,6 +1675,7 @@ export type StoreCreateWithoutStaffStoresInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1689,6 +1717,7 @@ export type StoreUncheckedCreateWithoutStaffStoresInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1744,6 +1773,7 @@ export type StoreUpdateWithoutStaffStoresInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1785,6 +1815,7 @@ export type StoreUncheckedUpdateWithoutStaffStoresInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1824,6 +1855,7 @@ export type StoreCreateWithoutAttendanceEventsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1865,6 +1897,7 @@ export type StoreUncheckedCreateWithoutAttendanceEventsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1920,6 +1953,7 @@ export type StoreUpdateWithoutAttendanceEventsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1961,6 +1995,7 @@ export type StoreUncheckedUpdateWithoutAttendanceEventsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2000,6 +2035,7 @@ export type StoreCreateWithoutAttendancesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2041,6 +2077,7 @@ export type StoreUncheckedCreateWithoutAttendancesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2096,6 +2133,7 @@ export type StoreUpdateWithoutAttendancesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2137,6 +2175,7 @@ export type StoreUncheckedUpdateWithoutAttendancesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2176,6 +2215,7 @@ export type StoreCreateWithoutCorrectionRequestsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2217,6 +2257,7 @@ export type StoreUncheckedCreateWithoutCorrectionRequestsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2272,6 +2313,7 @@ export type StoreUpdateWithoutCorrectionRequestsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2313,6 +2355,7 @@ export type StoreUncheckedUpdateWithoutCorrectionRequestsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2352,6 +2395,7 @@ export type StoreCreateWithoutShiftAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2393,6 +2437,7 @@ export type StoreUncheckedCreateWithoutShiftAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2448,6 +2493,7 @@ export type StoreUpdateWithoutShiftAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2489,6 +2535,7 @@ export type StoreUncheckedUpdateWithoutShiftAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2528,6 +2575,7 @@ export type StoreCreateWithoutTimeAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2569,6 +2617,7 @@ export type StoreUncheckedCreateWithoutTimeAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2624,6 +2673,7 @@ export type StoreUpdateWithoutTimeAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2665,6 +2715,7 @@ export type StoreUncheckedUpdateWithoutTimeAvailabilitiesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2704,6 +2755,7 @@ export type StoreCreateWithoutShiftRequirementsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2745,6 +2797,7 @@ export type StoreUncheckedCreateWithoutShiftRequirementsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2800,6 +2853,7 @@ export type StoreUpdateWithoutShiftRequirementsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2841,6 +2895,7 @@ export type StoreUncheckedUpdateWithoutShiftRequirementsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2880,6 +2935,7 @@ export type StoreCreateWithoutShiftsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2921,6 +2977,7 @@ export type StoreUncheckedCreateWithoutShiftsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2976,6 +3033,7 @@ export type StoreUpdateWithoutShiftsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3017,6 +3075,7 @@ export type StoreUncheckedUpdateWithoutShiftsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3056,6 +3115,7 @@ export type StoreCreateWithoutShiftSlotsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3097,6 +3157,7 @@ export type StoreUncheckedCreateWithoutShiftSlotsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3152,6 +3213,7 @@ export type StoreUpdateWithoutShiftSlotsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3193,6 +3255,7 @@ export type StoreUncheckedUpdateWithoutShiftSlotsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3232,6 +3295,7 @@ export type StoreCreateWithoutShiftRulesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3273,6 +3337,7 @@ export type StoreUncheckedCreateWithoutShiftRulesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3328,6 +3393,7 @@ export type StoreUpdateWithoutShiftRulesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3369,6 +3435,7 @@ export type StoreUncheckedUpdateWithoutShiftRulesInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3408,6 +3475,7 @@ export type StoreCreateWithoutClosingPeriodsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3449,6 +3517,7 @@ export type StoreUncheckedCreateWithoutClosingPeriodsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3504,6 +3573,7 @@ export type StoreUpdateWithoutClosingPeriodsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3545,6 +3615,7 @@ export type StoreUncheckedUpdateWithoutClosingPeriodsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3584,6 +3655,7 @@ export type StoreCreateWithoutAuditLogsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3625,6 +3697,7 @@ export type StoreUncheckedCreateWithoutAuditLogsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3680,6 +3753,7 @@ export type StoreUpdateWithoutAuditLogsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3721,6 +3795,7 @@ export type StoreUncheckedUpdateWithoutAuditLogsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3760,6 +3835,7 @@ export type StoreCreateWithoutSalesTxnsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3801,6 +3877,7 @@ export type StoreUncheckedCreateWithoutSalesTxnsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3856,6 +3933,7 @@ export type StoreUpdateWithoutSalesTxnsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3897,6 +3975,7 @@ export type StoreUncheckedUpdateWithoutSalesTxnsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3936,6 +4015,7 @@ export type StoreCreateWithoutSalesDailyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3977,6 +4057,7 @@ export type StoreUncheckedCreateWithoutSalesDailyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4032,6 +4113,7 @@ export type StoreUpdateWithoutSalesDailyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4073,6 +4155,7 @@ export type StoreUncheckedUpdateWithoutSalesDailyInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4112,6 +4195,7 @@ export type StoreCreateWithoutCustomersInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4153,6 +4237,7 @@ export type StoreUncheckedCreateWithoutCustomersInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4208,6 +4293,7 @@ export type StoreUpdateWithoutCustomersInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4249,6 +4335,7 @@ export type StoreUncheckedUpdateWithoutCustomersInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4288,6 +4375,7 @@ export type StoreCreateWithoutDailyReportsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4329,6 +4417,7 @@ export type StoreUncheckedCreateWithoutDailyReportsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4384,6 +4473,7 @@ export type StoreUpdateWithoutDailyReportsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4425,6 +4515,7 @@ export type StoreUncheckedUpdateWithoutDailyReportsInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4464,6 +4555,7 @@ export type StoreCreateManyOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4486,6 +4578,7 @@ export type StoreUpdateWithoutOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4526,6 +4619,7 @@ export type StoreUncheckedUpdateWithoutOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4566,6 +4660,7 @@ export type StoreUncheckedUpdateManyWithoutOrganizationInput = {
   dailyReportProducts?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   dailyReportLocations?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   timeBasedShifts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timeShiftPresets?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4773,6 +4868,7 @@ export type StoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
   timeBasedShifts?: boolean
+  timeShiftPresets?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4816,6 +4912,7 @@ export type StoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
   timeBasedShifts?: boolean
+  timeShiftPresets?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4840,6 +4937,7 @@ export type StoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
   timeBasedShifts?: boolean
+  timeShiftPresets?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4864,12 +4962,13 @@ export type StoreSelectScalar = {
   dailyReportProducts?: boolean
   dailyReportLocations?: boolean
   timeBasedShifts?: boolean
+  timeShiftPresets?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "address" | "timezone" | "dayChangeHour" | "dayChangeMinute" | "shiftPeriodUnit" | "shiftPeriodStartDay" | "category" | "maxStaffPerSlot" | "allowMultipleClockIns" | "requireDailyReport" | "dailyReportProducts" | "dailyReportLocations" | "timeBasedShifts" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
+export type StoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "address" | "timezone" | "dayChangeHour" | "dayChangeMinute" | "shiftPeriodUnit" | "shiftPeriodStartDay" | "category" | "maxStaffPerSlot" | "allowMultipleClockIns" | "requireDailyReport" | "dailyReportProducts" | "dailyReportLocations" | "timeBasedShifts" | "timeShiftPresets" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
 export type StoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   salesTxns?: boolean | Prisma.Store$salesTxnsArgs<ExtArgs>
@@ -4940,6 +5039,7 @@ export type $StorePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     dailyReportProducts: runtime.JsonValue
     dailyReportLocations: runtime.JsonValue
     timeBasedShifts: boolean
+    timeShiftPresets: runtime.JsonValue
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -5402,6 +5502,7 @@ export interface StoreFieldRefs {
   readonly dailyReportProducts: Prisma.FieldRef<"Store", 'Json'>
   readonly dailyReportLocations: Prisma.FieldRef<"Store", 'Json'>
   readonly timeBasedShifts: Prisma.FieldRef<"Store", 'Boolean'>
+  readonly timeShiftPresets: Prisma.FieldRef<"Store", 'Json'>
   readonly isActive: Prisma.FieldRef<"Store", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Store", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Store", 'DateTime'>

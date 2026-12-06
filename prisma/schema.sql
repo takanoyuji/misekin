@@ -1055,3 +1055,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
     ALTER TABLE "shift_time_availabilities" ADD CONSTRAINT "shift_time_availabilities_staffId_fkey" FOREIGN KEY ("staffId") REFERENCES "staff"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+-- AddTimeShiftPresets: 入れる時間の「時間の型」（星狼。2026-12-06）。[{start,end}]。追加のみ
+ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeShiftPresets" JSONB NOT NULL DEFAULT '[]';

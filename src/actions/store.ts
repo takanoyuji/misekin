@@ -125,11 +125,14 @@ export async function updateStore(
       requireDailyReport: _r,
       dailyReportProducts: _p,
       dailyReportLocations: _l,
+      // 時間の型は専用の経路（updateTimeShiftPresets）でだけ変える
+      timeShiftPresets: _t,
       ...data
     } = input as Partial<CreateStoreInput> & {
       requireDailyReport?: unknown;
       dailyReportProducts?: unknown;
       dailyReportLocations?: unknown;
+      timeShiftPresets?: unknown;
     };
     const before = await db.store.findUnique({ where: { id: storeId } });
     const updated = await db.store.update({

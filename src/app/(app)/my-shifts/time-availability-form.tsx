@@ -2,18 +2,23 @@
 
 /**
  * 入れる時間の提出（Store.timeBasedShifts の店。星狼）。
- * 日ごとに「始まり〜終わり」を30分単位で選ぶ。空欄の日は「入れない」で保存する。
+ * 日ごとに、店の「時間の型」から1つ選ぶか、「その他」で始まり〜終わりを30分単位で選ぶか、「入れない」。
+ * 何も選ばなかった日は「入れない」で保存する。
+ * ほかの星狼の店に出した入れる時間・出演予定と重なる日は、その場で知らせる（止めはしない）。
  * 店が公開した出演予定も同じ画面に出す。仕様: docs/requirements.md 3.11
  */
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Copy, Loader2, X } from "lucide-react";
+import { CalendarCheck, Copy, Loader2, TriangleAlert } from "lucide-react";
 
 import { submitTimeAvailability } from "@/actions/time-shift";
 import {
   formatBusinessRange,
+  intervalsOverlap,
   timeOptions,
+  toBusinessInterval,
   type DayChange,
+  type TimePreset,
 } from "@/lib/business/time-shift";
 
 interface DayLabel {
@@ -29,7 +34,9 @@ interface PeriodLabel {
 export interface TimeStoreOption {
   id: string;
   name: string;
+  timezone: string;
   dayChange: DayChange;
+  presets: TimePreset[];
   days: DayLabel[];
   periods: PeriodLabel[];
 }
@@ -39,6 +46,8 @@ export interface TimeAvailabilityRow {
   type: "AVAILABLE" | "UNAVAILABLE" | "PREFERRED";
   start: string | null;
   end: string | null;
+  startAt: string | null; // ISO
+  endAt: string | null; // ISO
 }
 export interface TimePublishedShift {
   storeId: string;
@@ -46,6 +55,8 @@ export interface TimePublishedShift {
   dateLabel: string;
   start: string;
   end: string;
+  startAt: string; // ISO
+  endAt: string; // ISO
 }
 
 interface Props {
@@ -54,10 +65,32 @@ interface Props {
   publishedShifts: TimePublishedShift[];
 }
 
-type Draft = Record<string, { start: string; end: string }>;
+/** "" = 未選択 / "p:0".. = 時間の型 / "other" = 時刻を選ぶ / "off" = 入れない */
+type Choice = string;
+interface DayDraft {
+  choice: Choice;
+  start: string;
+  end: string;
+}
+
+/** ほかの店の入れる時間・出演予定（重なりの知らせ用） */
+interface OtherItem {
+  storeName: string;
+  businessDate: string;
+  kind: "availability" | "shift";
+  startAt: Date;
+  endAt: Date;
+  label: string;
+}
 
 const selectCls =
   "h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }: Props) {
   const [storeId, setStoreId] = useState(stores[0]?.id ?? "");
@@ -66,6 +99,37 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
   if (!store) return null;
 
   const myShifts = publishedShifts.filter((s) => s.storeId === store.id);
+  const nameOf = new Map(stores.map((s) => [s.id, s]));
+
+  // この店以外の、入れる時間（入れる日だけ）と公開済みの出演予定
+  const others: OtherItem[] = [
+    ...availabilities
+      .filter((a) => a.storeId !== store.id && a.type !== "UNAVAILABLE" && a.startAt && a.endAt)
+      .map((a) => {
+        const st = nameOf.get(a.storeId);
+        return {
+          storeName: st?.name ?? "",
+          businessDate: a.businessDate,
+          kind: "availability" as const,
+          startAt: new Date(a.startAt!),
+          endAt: new Date(a.endAt!),
+          label: st ? formatBusinessRange(a.start!, a.end!, st.dayChange) : "",
+        };
+      }),
+    ...publishedShifts
+      .filter((s) => s.storeId !== store.id)
+      .map((s) => {
+        const st = nameOf.get(s.storeId);
+        return {
+          storeName: st?.name ?? "",
+          businessDate: s.businessDate,
+          kind: "shift" as const,
+          startAt: new Date(s.startAt),
+          endAt: new Date(s.endAt),
+          label: st ? formatBusinessRange(s.start, s.end, st.dayChange) : "",
+        };
+      }),
+  ];
 
   return (
     <div className="space-y-6">
@@ -126,10 +190,10 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
         return (
           <PeriodForm
             key={`${store.id}-${p.start}`}
-            storeId={store.id}
+            store={store}
             period={p}
             days={days}
-            dayChange={store.dayChange}
+            others={others}
             availabilities={availabilities.filter(
               (a) => a.storeId === store.id && a.businessDate >= p.start && a.businessDate <= p.end
             )}
@@ -140,23 +204,46 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
   );
 }
 
+function initialDraft(
+  saved: TimeAvailabilityRow | undefined,
+  presets: TimePreset[]
+): DayDraft {
+  if (!saved) return { choice: "", start: "", end: "" };
+  if (saved.type === "UNAVAILABLE" || !saved.start || !saved.end) {
+    return { choice: "off", start: "", end: "" };
+  }
+  const i = presets.findIndex((p) => p.start === saved.start && p.end === saved.end);
+  return { choice: i >= 0 ? `p:${i}` : "other", start: saved.start, end: saved.end };
+}
+
+/** 選択から実際の時刻（入れない・未選択は null） */
+function timesOf(d: DayDraft, presets: TimePreset[]): { start: string; end: string } | null {
+  if (d.choice.startsWith("p:")) {
+    const p = presets[Number(d.choice.slice(2))];
+    return p ? { start: p.start, end: p.end } : null;
+  }
+  if (d.choice === "other" && d.start && d.end) return { start: d.start, end: d.end };
+  return null;
+}
+
 function PeriodForm({
-  storeId,
+  store,
   period,
   days,
-  dayChange,
+  others,
   availabilities,
 }: {
-  storeId: string;
+  store: TimeStoreOption;
   period: PeriodLabel;
   days: DayLabel[];
-  dayChange: DayChange;
+  others: OtherItem[];
   availabilities: TimeAvailabilityRow[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const { presets, dayChange } = store;
 
   const startOptions = useMemo(() => timeOptions(dayChange, "start"), [dayChange]);
   const endOptions = useMemo(() => timeOptions(dayChange, "end"), [dayChange]);
@@ -165,46 +252,68 @@ function PeriodForm({
     () => new Map(availabilities.map((a) => [a.businessDate, a])),
     [availabilities]
   );
-  const [draft, setDraft] = useState<Draft>(() => {
-    const d: Draft = {};
-    for (const day of days) {
-      const a = savedByDate.get(day.date);
-      d[day.date] =
-        a && a.type !== "UNAVAILABLE" && a.start && a.end
-          ? { start: a.start, end: a.end }
-          : { start: "", end: "" };
-    }
+  const [draft, setDraft] = useState<Record<string, DayDraft>>(() => {
+    const d: Record<string, DayDraft> = {};
+    for (const day of days) d[day.date] = initialDraft(savedByDate.get(day.date), presets);
     return d;
   });
 
   const submittedCount = days.filter((d) => savedByDate.has(d.date)).length;
+  const blankCount = days.filter((d) => !draft[d.date]?.choice).length;
 
-  function set(date: string, key: "start" | "end", value: string) {
+  function update(date: string, patch: Partial<DayDraft>) {
     setSaved(false);
-    setDraft((prev) => ({ ...prev, [date]: { ...prev[date], [key]: value } }));
+    setDraft((prev) => ({ ...prev, [date]: { ...prev[date], ...patch } }));
   }
-  function clear(date: string) {
-    setSaved(false);
-    setDraft((prev) => ({ ...prev, [date]: { start: "", end: "" } }));
+  function choose(date: string, choice: Choice) {
+    const cur = draft[date];
+    if (choice === "other") {
+      // 型から「その他」に切り替えたら、型の時刻を初期値にする
+      const t = timesOf(cur, presets);
+      update(date, { choice, start: t?.start ?? cur.start, end: t?.end ?? cur.end });
+    } else {
+      update(date, { choice });
+    }
   }
   function copyFromPrev(index: number) {
     if (index === 0) return;
     const prev = draft[days[index - 1].date];
-    setSaved(false);
-    setDraft((d) => ({ ...d, [days[index].date]: { ...prev } }));
+    update(days[index].date, { ...prev });
+  }
+
+  /** その日の選択が、ほかの店の入れる時間・出演予定と重なるか */
+  function overlapsFor(date: string): OtherItem[] {
+    const t = timesOf(draft[date], presets);
+    if (!t) return [];
+    const iv = toBusinessInterval(date, t.start, t.end, store.timezone, dayChange);
+    if (!iv.ok) return [];
+    const near = new Set([addDays(date, -1), date, addDays(date, 1)]);
+    return others.filter((o) => near.has(o.businessDate) && intervalsOverlap(iv, o));
   }
 
   function submit() {
     setError(null);
     setSaved(false);
+    for (const d of days) {
+      const v = draft[d.date];
+      if (v.choice === "other" && (!v.start || !v.end)) {
+        setError(`${d.label} の始まりと終わりを選んでください`);
+        return;
+      }
+    }
+    if (
+      blankCount > 0 &&
+      !window.confirm(`選んでいない ${blankCount}日は「入れない」で出します。よろしいですか？`)
+    ) {
+      return;
+    }
     startTransition(async () => {
       const result = await submitTimeAvailability({
-        storeId,
-        days: days.map((d) => ({
-          businessDate: d.date,
-          start: draft[d.date]?.start || null,
-          end: draft[d.date]?.end || null,
-        })),
+        storeId: store.id,
+        days: days.map((d) => {
+          const t = timesOf(draft[d.date], presets);
+          return { businessDate: d.date, start: t?.start ?? null, end: t?.end ?? null };
+        }),
       });
       if (result.error) {
         setError(result.error);
@@ -215,7 +324,7 @@ function PeriodForm({
     });
   }
 
-  const headingId = `period-${storeId}-${period.start}`;
+  const headingId = `period-${store.id}-${period.start}`;
   return (
     <section
       aria-labelledby={headingId}
@@ -233,86 +342,96 @@ function PeriodForm({
         </p>
       </div>
       <p className="px-5 pt-3 text-xs text-muted-foreground">
-        入れる日は始まりと終わりを選んでください（30分単位）。空欄の日は「入れない」で出します。日付が変わったあとは「翌」が付きます。
+        日ごとに入れる時間を選んでください。合う時間が無ければ「その他」で30分単位で選べます。選ばなかった日は「入れない」で出します。日付が変わったあとは「翌」が付きます。
       </p>
 
       <ul className="divide-y divide-border px-5">
         {days.map((d, i) => {
-          const v = draft[d.date] ?? { start: "", end: "" };
-          const savedRow = savedByDate.get(d.date);
-          const filled = Boolean(v.start || v.end);
+          const v = draft[d.date] ?? { choice: "", start: "", end: "" };
+          const ov = overlapsFor(d.date);
           return (
-            <li
-              key={d.date}
-              className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[6rem_1fr_auto]"
-              data-date={d.date}
-            >
-              <span
-                className={`text-sm font-medium ${
-                  d.isHoliday || d.label.includes("日)")
-                    ? "text-red-600"
-                    : d.label.includes("土)")
-                      ? "text-blue-600"
-                      : ""
-                }`}
-              >
-                {d.label}
-              </span>
-              <div className="flex min-w-0 items-center gap-1.5">
-                <select
-                  aria-label={`${d.label} 始まり`}
-                  value={v.start}
-                  onChange={(e) => set(d.date, "start", e.target.value)}
-                  className={selectCls}
+            <li key={d.date} className="space-y-1.5 py-2.5" data-date={d.date}>
+              <div className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 sm:grid-cols-[6rem_1fr_auto]">
+                <span
+                  className={`text-sm font-medium ${
+                    d.isHoliday || d.label.includes("日)")
+                      ? "text-red-600"
+                      : d.label.includes("土)")
+                        ? "text-blue-600"
+                        : ""
+                  }`}
                 >
-                  <option value="">—</option>
-                  {startOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {d.label}
+                </span>
+                <select
+                  aria-label={`${d.label} 入れる時間`}
+                  value={v.choice}
+                  onChange={(e) => choose(d.date, e.target.value)}
+                  className={`${selectCls} ${v.choice === "off" ? "text-muted-foreground" : ""}`}
+                >
+                  <option value="">—（選ばなければ入れない）</option>
+                  {presets.map((p, pi) => (
+                    <option key={`${p.start}-${p.end}`} value={`p:${pi}`}>
+                      {formatBusinessRange(p.start, p.end, dayChange)}
                     </option>
                   ))}
+                  <option value="other">その他（時刻を選ぶ）</option>
+                  <option value="off">入れない</option>
                 </select>
-                <span className="text-sm text-muted-foreground">〜</span>
-                <select
-                  aria-label={`${d.label} 終わり`}
-                  value={v.end}
-                  onChange={(e) => set(d.date, "end", e.target.value)}
-                  className={selectCls}
-                >
-                  <option value="">—</option>
-                  {endOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-start-2 flex items-center gap-2 sm:col-start-3">
-                {filled ? (
-                  <button
-                    type="button"
-                    onClick={() => clear(d.date)}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:bg-muted"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                    空欄にする
-                  </button>
-                ) : (
-                  <span className="text-xs text-muted-foreground">
-                    {savedRow?.type === "UNAVAILABLE" ? "入れない" : ""}
-                  </span>
-                )}
                 {i > 0 && (
                   <button
                     type="button"
                     onClick={() => copyFromPrev(i)}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:bg-muted"
+                    className="col-start-2 mt-1.5 inline-flex min-h-8 w-fit items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:bg-muted sm:col-start-3 sm:mt-0 sm:ml-2"
                   >
                     <Copy className="size-3.5" aria-hidden="true" />
                     前の日と同じ
                   </button>
                 )}
               </div>
+              {v.choice === "other" && (
+                <div className="flex min-w-0 items-center gap-1.5 pl-[5.25rem] sm:pl-[6.75rem]">
+                  <select
+                    aria-label={`${d.label} 始まり`}
+                    value={v.start}
+                    onChange={(e) => update(d.date, { start: e.target.value })}
+                    className={selectCls}
+                  >
+                    <option value="">始まり</option>
+                    {startOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-sm text-muted-foreground">〜</span>
+                  <select
+                    aria-label={`${d.label} 終わり`}
+                    value={v.end}
+                    onChange={(e) => update(d.date, { end: e.target.value })}
+                    className={selectCls}
+                  >
+                    <option value="">終わり</option>
+                    {endOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {ov.map((o, oi) => (
+                <p
+                  key={oi}
+                  className="flex items-start gap-1 text-xs text-amber-800 sm:pl-[6.75rem]"
+                  data-testid="overlap-warning"
+                >
+                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                  {o.kind === "shift"
+                    ? `${o.storeName}の出演予定 ${o.label} と重なっています`
+                    : `${o.storeName}にも ${o.label} を出しています（同じ時間に入れるのはどちらか1店です）`}
+                </p>
+              ))}
             </li>
           );
         })}

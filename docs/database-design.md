@@ -86,6 +86,7 @@ allowMultipleClockIns Boolean @default(false) // 退勤後に同じ営業日で�
 requireDailyReport  Boolean @default(false) // 退勤のときに日報を書かせるか（VLL。2026-11-22）
 dailyReportProducts Json    @default("[]")  // 日報の「よく出る商品」[{name, price}]。専用の経路 updateDailyReportSettings でだけ変える
 dailyReportLocations Json   @default("[]")  // 日報ごとに1つ選ぶ店 [string]（VLL: 池袋 / 札幌）。2つ以上で選ばせる。同じく専用の経路でだけ変える
+timeShiftPresets Json  @default("[]")   // 入れる時間の「時間の型」[{start:"HH:mm", end:"HH:mm"}]（2026-12-06）。専用の経路 updateTimeShiftPresets でだけ変える
 timeBasedShifts Boolean @default(false) // 時刻で組む出演予定（星狼。2026-12-05。requirements 3.11）。オンの店は入れる時間を ShiftTimeAvailability に、出演予定を Shift（slotId null）に持つ
 isActive        Boolean  @default(true)
 createdAt       DateTime @default(now())

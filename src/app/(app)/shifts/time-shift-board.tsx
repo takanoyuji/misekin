@@ -7,7 +7,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Loader2, Send, Wand2, X } from "lucide-react";
+import { Loader2, Send, TriangleAlert, Wand2, X } from "lucide-react";
 
 import {
   fillTimeShiftsFromAvailability,
@@ -19,6 +19,7 @@ import {
   formatBusinessRange,
   timeOptions,
   type DayChange,
+  type TimePreset,
 } from "@/lib/business/time-shift";
 
 interface DayLabel {
@@ -45,6 +46,18 @@ interface ShiftCell {
   end: string;
   status: "DRAFT" | "PUBLISHED";
   revisionCount: number;
+  startAt: string; // ISO
+  endAt: string; // ISO
+}
+/** 同じキャストのほかの店の出演予定 */
+interface OtherShift {
+  staffId: string;
+  businessDate: string;
+  storeName: string;
+  status: "DRAFT" | "PUBLISHED";
+  startAt: string; // ISO
+  endAt: string; // ISO
+  label: string;
 }
 
 interface Props {
@@ -58,6 +71,8 @@ interface Props {
   casts: Cast[];
   availabilities: Availability[];
   shifts: ShiftCell[];
+  presets: TimePreset[];
+  otherShifts: OtherShift[];
 }
 
 interface Editing {
@@ -65,6 +80,11 @@ interface Editing {
   day: DayLabel;
   availability: Availability | undefined;
   shift: ShiftCell | undefined;
+  others: OtherShift[];
+}
+
+function overlapsIso(a: { startAt: string; endAt: string }, b: { startAt: string; endAt: string }) {
+  return new Date(a.startAt) < new Date(b.endAt) && new Date(b.startAt) < new Date(a.endAt);
 }
 
 const selectCls =
@@ -73,9 +93,10 @@ const selectCls =
 export function TimeShiftBoard(props: Props) {
   const { organizationId, storeId, from, to, dayChange, days, casts, availabilities, shifts } =
     props;
+  const { presets, otherShifts } = props;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ kind: "ok" | "error" | "warn"; text: string } | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const availAt = useMemo(
@@ -121,7 +142,13 @@ export function TimeShiftBoard(props: Props) {
         const r = await fillTimeShiftsFromAvailability(organizationId, { storeId, from, to });
         return r.error
           ? { error: r.error }
-          : { ok: `下書きを${r.createdCount ?? 0}件作りました` };
+          : {
+              ok:
+                `下書きを${r.createdCount ?? 0}件作りました` +
+                (r.overlapCount
+                  ? `。うち${r.overlapCount}件はほかの店の出演予定と重なっています（表の⚠）`
+                  : ""),
+            };
       }
     );
   }
@@ -183,7 +210,13 @@ export function TimeShiftBoard(props: Props) {
       {message && (
         <p
           role={message.kind === "error" ? "alert" : "status"}
-          className={`text-sm ${message.kind === "error" ? "text-destructive" : "text-green-700"}`}
+          className={`text-sm ${
+            message.kind === "error"
+              ? "text-destructive"
+              : message.kind === "warn"
+                ? "text-amber-800"
+                : "text-green-700"
+          }`}
         >
           {message.text}
         </p>
@@ -248,11 +281,16 @@ export function TimeShiftBoard(props: Props) {
                   {casts.map((c) => {
                     const a = availAt.get(`${c.id}:${d.date}`);
                     const s = shiftAt.get(`${c.id}:${d.date}`);
+                    const elsewhere = otherShifts.filter(
+                      (o) => o.staffId === c.id && o.businessDate === d.date
+                    );
                     return (
                       <td key={c.id} className="border-b border-l border-border p-0 align-top">
                         <button
                           type="button"
-                          onClick={() => setEditing({ cast: c, day: d, availability: a, shift: s })}
+                          onClick={() =>
+                            setEditing({ cast: c, day: d, availability: a, shift: s, others: elsewhere })
+                          }
                           aria-label={`${d.label} ${c.displayName} の出演予定を編集`}
                           className="flex min-h-12 w-full flex-col items-start gap-1 px-1.5 py-1.5 text-left hover:bg-muted/60"
                         >
@@ -277,6 +315,22 @@ export function TimeShiftBoard(props: Props) {
                               {formatBusinessRange(s.start, s.end, dayChange)}
                             </span>
                           )}
+                          {elsewhere.map((o, oi) => {
+                            const clash = s ? overlapsIso(s, o) : false;
+                            return (
+                              <span
+                                key={oi}
+                                className={`inline-flex items-center gap-0.5 whitespace-nowrap ${
+                                  clash ? "font-medium text-amber-800" : "text-muted-foreground"
+                                }`}
+                                data-overlap={clash ? "1" : undefined}
+                                title={clash ? "ほかの店の出演予定と重なっています" : "ほかの店の出演予定"}
+                              >
+                                {clash && <TriangleAlert className="size-3" aria-hidden="true" />}
+                                {o.storeName} {o.label}
+                              </span>
+                            );
+                          })}
                         </button>
                       </td>
                     );
@@ -293,8 +347,10 @@ export function TimeShiftBoard(props: Props) {
         organizationId={organizationId}
         storeId={storeId}
         dayChange={dayChange}
+        presets={presets}
         editing={editing}
         onClose={() => setEditing(null)}
+        onWarn={(ws) => setMessage({ kind: "warn", text: `保存しました。${ws.join(" / ")}` })}
       />
     </div>
   );
@@ -306,12 +362,16 @@ function ShiftDialog({
   dayChange,
   editing,
   onClose,
+  onWarn,
+  presets,
 }: {
   organizationId: string;
   storeId: string;
   dayChange: DayChange;
   editing: Editing | null;
   onClose: () => void;
+  onWarn: (warnings: string[]) => void;
+  presets: TimePreset[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -347,6 +407,7 @@ function ShiftDialog({
         setError(r.error);
         return;
       }
+      if (r.warnings?.length) onWarn(r.warnings);
       router.refresh();
       onClose();
     });
@@ -438,6 +499,38 @@ function ShiftDialog({
               ))}
             </select>
           </div>
+          {presets.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5" aria-label="時間の型">
+              {presets.map((p) => (
+                <button
+                  key={`${p.start}-${p.end}`}
+                  type="button"
+                  onClick={() => {
+                    setStart(p.start);
+                    setEnd(p.end);
+                  }}
+                  className={`min-h-8 rounded-md border px-2 font-numeric text-xs ${
+                    start === p.start && end === p.end
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border hover:bg-muted"
+                  }`}
+                >
+                  {formatBusinessRange(p.start, p.end, dayChange)}
+                </button>
+              ))}
+            </div>
+          )}
+          {editing.others.length > 0 && (
+            <ul className="mt-3 space-y-1 text-xs text-amber-800">
+              {editing.others.map((o, i) => (
+                <li key={i} className="flex items-center gap-1">
+                  <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
+                  この日は{o.storeName}の出演予定（{o.status === "PUBLISHED" ? "公開済み" : "下書き"}）
+                  {o.label} があります
+                </li>
+              ))}
+            </ul>
+          )}
           {avail?.start && avail.end && (
             <button
               type="button"

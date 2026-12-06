@@ -18,7 +18,11 @@ import {
   getNextPeriod,
   getPeriodContaining,
 } from "@/lib/business/shift-period";
-import { instantToTime } from "@/lib/business/time-shift";
+import {
+  formatBusinessRange,
+  instantToTime,
+  parseTimePresets,
+} from "@/lib/business/time-shift";
 import { TimeShiftBoard } from "./time-shift-board";
 
 function addDaysStr(date: string, days: number): string {
@@ -48,6 +52,7 @@ export async function TimeShiftsView({
       dayChangeMinute: true,
       shiftPeriodUnit: true,
       shiftPeriodStartDay: true,
+      timeShiftPresets: true,
     },
   });
   const tz = store.timezone;
@@ -91,6 +96,28 @@ export async function TimeShiftsView({
       },
     }),
   ]);
+
+  // 同じキャストのほかの店の出演予定（店をまたぐ重なりを表で知らせる）
+  const castIds = staffStores.map((ss) => ss.staff.id);
+  const otherShifts = castIds.length
+    ? await db.shift.findMany({
+        where: {
+          organizationId,
+          storeId: { not: storeId },
+          staffId: { in: castIds },
+          status: { in: ["DRAFT", "PUBLISHED"] },
+          businessDate: { gte: addDaysStr(period.start, -1), lte: addDaysStr(period.end, 1) },
+        },
+        select: {
+          staffId: true,
+          businessDate: true,
+          startAt: true,
+          endAt: true,
+          status: true,
+          store: { select: { name: true, timezone: true, dayChangeHour: true, dayChangeMinute: true } },
+        },
+      })
+    : [];
 
   const url = (next: { storeId?: string; period?: string }) => {
     const sp = new URLSearchParams();
@@ -168,6 +195,20 @@ export async function TimeShiftsView({
             isHoliday,
           };
         })}
+        presets={parseTimePresets(store.timeShiftPresets, store)}
+        otherShifts={otherShifts.map((o) => ({
+          staffId: o.staffId,
+          businessDate: o.businessDate,
+          storeName: o.store.name,
+          status: o.status as "DRAFT" | "PUBLISHED",
+          startAt: o.startAt.toISOString(),
+          endAt: o.endAt.toISOString(),
+          label: formatBusinessRange(
+            instantToTime(o.startAt, o.store.timezone),
+            instantToTime(o.endAt, o.store.timezone),
+            o.store
+          ),
+        }))}
         casts={staffStores.map((ss) => ss.staff)}
         availabilities={availabilities.map((a) => ({
           staffId: a.staffId,
@@ -178,6 +219,8 @@ export async function TimeShiftsView({
         }))}
         shifts={shifts.map((s) => ({
           id: s.id,
+          startAt: s.startAt.toISOString(),
+          endAt: s.endAt.toISOString(),
           staffId: s.staffId,
           businessDate: s.businessDate,
           start: instantToTime(s.startAt, tz),

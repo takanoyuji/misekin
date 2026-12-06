@@ -16,7 +16,7 @@ import {
 import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
 import { AvailabilityBoard } from "./availability-board";
 import { TimeAvailabilityForm } from "./time-availability-form";
-import { instantToTime } from "@/lib/business/time-shift";
+import { instantToTime, parseTimePresets } from "@/lib/business/time-shift";
 import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
 
 /** 時刻で組む店（星狼）だけの人は「入れる時間」 */
@@ -75,6 +75,7 @@ export default async function MyShiftsPage() {
           shiftPeriodUnit: true,
           shiftPeriodStartDay: true,
           timeBasedShifts: true,
+          timeShiftPresets: true,
           timezone: true,
           dayChangeHour: true,
           dayChangeMinute: true,
@@ -232,10 +233,12 @@ export default async function MyShiftsPage() {
           stores={timeStores.map((s) => ({
             id: s.id,
             name: s.name,
+            timezone: s.timezone,
             dayChange: {
               dayChangeHour: s.dayChangeHour,
               dayChangeMinute: s.dayChangeMinute,
             },
+            presets: parseTimePresets(s.timeShiftPresets, s),
             days: storeDays.get(s.id) ?? [],
             periods: storePeriods.get(s.id) ?? [],
           }))}
@@ -245,6 +248,8 @@ export default async function MyShiftsPage() {
             type: a.type,
             start: a.startAt ? instantToTime(a.startAt, tzOf.get(a.storeId) ?? TZ) : null,
             end: a.endAt ? instantToTime(a.endAt, tzOf.get(a.storeId) ?? TZ) : null,
+            startAt: a.startAt?.toISOString() ?? null,
+            endAt: a.endAt?.toISOString() ?? null,
           }))}
           publishedShifts={timeShifts.map((s) => ({
             storeId: s.storeId,
@@ -256,6 +261,8 @@ export default async function MyShiftsPage() {
             ),
             start: instantToTime(s.startAt, tzOf.get(s.storeId) ?? TZ),
             end: instantToTime(s.endAt, tzOf.get(s.storeId) ?? TZ),
+            startAt: s.startAt.toISOString(),
+            endAt: s.endAt.toISOString(),
           }))}
         />
       )}

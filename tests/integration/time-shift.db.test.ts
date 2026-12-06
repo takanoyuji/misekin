@@ -18,6 +18,7 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
+  updateTimeShiftPresets,
   fillTimeShiftsFromAvailability,
   publishTimeShifts,
   removeTimeShift,
@@ -50,6 +51,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
   let staffId = "";
   let timeStoreId = "";
   let slotStoreId = "";
+  let timeStore2Id = "";
   let slotId = "";
   let apiKeyRaw = "";
   let unscopedKeyRaw = "";
@@ -71,6 +73,10 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
       data: { organizationId, name: `${tag}-従来` },
     });
     timeStoreId = timeStore.id;
+    const timeStore2 = await db.store.create({
+      data: { organizationId, name: `${tag}-星狼2`, timeBasedShifts: true },
+    });
+    timeStore2Id = timeStore2.id;
     slotStoreId = slotStore.id;
     const slot = await db.shiftSlot.create({
       data: { organizationId, storeId: slotStoreId, name: "遅番", startTime: "19:00", endTime: "23:00" },
@@ -95,7 +101,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
       },
     });
     staffId = staff.id;
-    for (const storeId of [timeStoreId, slotStoreId]) {
+    for (const storeId of [timeStoreId, slotStoreId, timeStore2Id]) {
       await db.staffStore.create({
         data: { staffId, storeId, startDate: new Date("2026-01-01T00:00:00Z") },
       });
@@ -133,7 +139,7 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
 
   afterAll(async () => {
     if (!organizationId) return;
-    const storeIds = [timeStoreId, slotStoreId].filter(Boolean);
+    const storeIds = [timeStoreId, slotStoreId, timeStore2Id].filter(Boolean);
     await db.auditLog.deleteMany({ where: { OR: [{ storeId: { in: storeIds } }, { staffId }] } });
     await db.apiKey.deleteMany({ where: { name: { startsWith: tag } } });
     await db.store.deleteMany({ where: { id: { in: storeIds } } });
@@ -403,5 +409,76 @@ describe.skipIf(!HAS_DB)("時刻で組む出演予定（実DB）", () => {
       where: { staffId, storeId: slotStoreId },
       data: { isActive: true },
     });
+  });
+
+  it("時間の型: 文で入れて保存し、監査ログを残す。読めない・フラグの無い店は弾く", async () => {
+    asUser(adminUserId);
+    const r = await updateTimeShiftPresets(organizationId, timeStoreId, "18:00-23:00\n18:00-22:00, 19:00-翌2:00");
+    expect(r.error).toBeUndefined();
+    const st = await db.store.findUniqueOrThrow({ where: { id: timeStoreId } });
+    expect(st.timeShiftPresets).toEqual([
+      { start: "18:00", end: "23:00" },
+      { start: "18:00", end: "22:00" },
+      { start: "19:00", end: "02:00" },
+    ]);
+    expect(
+      await db.auditLog.count({ where: { storeId: timeStoreId, reason: "入れる時間の型を変更" } })
+    ).toBe(1);
+    expect((await updateTimeShiftPresets(organizationId, timeStoreId, "18:15-23:00")).error).toBeTruthy();
+    expect((await updateTimeShiftPresets(organizationId, slotStoreId, "18:00-23:00")).error).toBe(
+      "この店舗では使えません"
+    );
+    // 店舗の通常の保存では型は変わらない
+    const { updateStore } = await import("@/actions/store");
+    await updateStore(organizationId, timeStoreId, {
+      name: `${tag}-星狼`,
+      timeShiftPresets: [],
+    } as unknown as Parameters<typeof updateStore>[2]);
+    const st2 = await db.store.findUniqueOrThrow({ where: { id: timeStoreId } });
+    expect((st2.timeShiftPresets as unknown[]).length).toBe(3);
+  });
+
+  it("店をまたぐ重なり: ほかの店の出演予定と重なると保存したうえで知らせる", async () => {
+    asUser(adminUserId);
+    // 星狼2 の d1 に 19:00〜23:00。星狼の d1（18:30〜21:30 公開済み）と、
+    // 従来の店で API のテストのときに公開した d1 19:00〜23:00 の両方と重なる
+    const r = await upsertTimeShift(organizationId, {
+      storeId: timeStore2Id,
+      staffId,
+      businessDate: d1,
+      start: "19:00",
+      end: "23:00",
+    });
+    expect(r.error).toBeUndefined();
+    expect(r.warnings).toHaveLength(2);
+    expect(r.warnings!.some((w) => w.includes(`${tag}-星狼の`) && w.includes("18:30〜21:30"))).toBe(true);
+    expect(r.warnings!.some((w) => w.includes(`${tag}-従来`))).toBe(true);
+    expect(await db.shift.count({ where: { storeId: timeStore2Id, staffId, businessDate: d1 } })).toBe(1);
+    await db.shift.deleteMany({ where: { storeId: slotStoreId } });
+
+    // 重ならない時間なら知らせない（星狼の d1 は 21:30 まで）
+    const ok = await upsertTimeShift(organizationId, {
+      storeId: timeStore2Id,
+      staffId,
+      businessDate: d1,
+      start: "21:30",
+      end: "23:00",
+    });
+    expect(ok.warnings).toEqual([]);
+
+    // 入れる時間どおりの一括作成も重なりの件数を返す
+    asUser(castUserId);
+    await submitTimeAvailability({
+      storeId: timeStore2Id,
+      days: [{ businessDate: d2, start: "18:00", end: "20:00" }],
+    });
+    asUser(adminUserId);
+    const f = await fillTimeShiftsFromAvailability(organizationId, {
+      storeId: timeStore2Id,
+      from: d2,
+      to: d2,
+    });
+    expect(f.createdCount).toBe(1);
+    expect(f.overlapCount).toBe(1); // 星狼の d2 は 19:00〜22:00
   });
 });
