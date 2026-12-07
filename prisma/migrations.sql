@@ -518,3 +518,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- AddTimeShiftPresets: 入れる時間の「時間の型」（星狼。2026-12-06）。[{start,end}]。追加のみ
 ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeShiftPresets" JSONB NOT NULL DEFAULT '[]';
+
+-- AddTimeAvailabilityDeadlines: 入れる時間の提出の締め切り（星狼。2026-12-07）。[{fromDay,toDay,monthsBefore,closeDay}]。追加のみ
+ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeAvailabilityDeadlines" JSONB NOT NULL DEFAULT '[]';

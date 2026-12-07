@@ -12,6 +12,11 @@ import { DailyReportSettingsForm } from "./daily-report-settings-form";
 import { parseDailyReportProducts, parseDailyReportLocations } from "@/lib/validations/daily-report";
 import { ShiftSlotManager } from "./shift-slot-manager";
 import { TimePresetsForm } from "./time-presets-form";
+import { AvailabilityDeadlinesForm } from "./availability-deadlines-form";
+import {
+  formatDeadlineRules,
+  parseDeadlineRules,
+} from "@/lib/business/time-availability-deadline";
 import { formatBusinessRange, parseTimePresets } from "@/lib/business/time-shift";
 import { ShiftSlotPrompt } from "./shift-slot-prompt";
 import { resolveActiveOrganizationId } from "@/lib/auth/active-org";
@@ -174,6 +179,23 @@ export default async function StoreDetailPage({ params }: PageProps) {
                   initialText={parseTimePresets(store.timeShiftPresets, store)
                     .map((p) => formatBusinessRange(p.start, p.end, store).replace("〜", "-"))
                     .join("\n")}
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 入れる時間の締め切り（時刻で組む在店予定の店だけ。星狼 2026-12-07） */}
+        {store.timeBasedShifts && (
+          <section>
+            <div className="rounded-xl border border-border bg-card shadow-sm">
+              <div className="p-6">
+                <AvailabilityDeadlinesForm
+                  organizationId={orgId}
+                  storeId={store.id}
+                  initialText={formatDeadlineRules(
+                    parseDeadlineRules(store.timeAvailabilityDeadlines)
+                  )}
                 />
               </div>
             </div>

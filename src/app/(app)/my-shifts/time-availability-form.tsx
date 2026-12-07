@@ -5,11 +5,13 @@
  * 日ごとに、店の「時間の型」から1つ選ぶか、「その他」で始まり〜終わりを30分単位で選ぶか、「入れない」。
  * 何も選ばなかった日は「入れない」で保存する。
  * ほかの星狼の店に出した入れる時間・在店予定と重なる日は、その場で知らせる（止めはしない）。
- * 店が公開した在店予定も同じ画面に出す。仕様: docs/requirements.md 3.11
+ * 店が公開した在店予定も同じ画面に出す。
+ * 店に締め切りがあれば、締め切り前は「◯/◯ 24時まで」と出し、過ぎた日は変えられないようにする
+ * （サーバー側でも拒否する。変更はお店で）。仕様: docs/requirements.md 3.11
  */
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Copy, Loader2, TriangleAlert } from "lucide-react";
+import { CalendarCheck, Clock, Copy, Loader2, Lock, TriangleAlert } from "lucide-react";
 
 import { submitTimeAvailability } from "@/actions/time-shift";
 import {
@@ -20,11 +22,16 @@ import {
   type DayChange,
   type TimePreset,
 } from "@/lib/business/time-shift";
+import { DEADLINE_CLOSED_MESSAGE, formatDeadline } from "@/lib/business/time-availability-deadline";
 
 interface DayLabel {
   date: string;
   label: string;
   isHoliday: boolean;
+  /** 締め切りの日（この日の24時まで）。店に締め切りが無ければ null */
+  deadline?: string | null;
+  /** 締め切りを過ぎた（本人は変えられない） */
+  closed?: boolean;
 }
 interface PeriodLabel {
   label: string;
@@ -167,9 +174,7 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
           )}
         </h2>
         {myShifts.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            公開された在店予定はまだありません。
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">公開された在店予定はまだありません。</p>
         ) : (
           <ul className="mt-3 divide-y divide-border text-sm" data-testid="published-time-shifts">
             {myShifts.map((s) => (
@@ -204,16 +209,17 @@ export function TimeAvailabilityForm({ stores, availabilities, publishedShifts }
   );
 }
 
-function initialDraft(
-  saved: TimeAvailabilityRow | undefined,
-  presets: TimePreset[]
-): DayDraft {
+function initialDraft(saved: TimeAvailabilityRow | undefined, presets: TimePreset[]): DayDraft {
   if (!saved) return { choice: "", start: "", end: "" };
   if (saved.type === "UNAVAILABLE" || !saved.start || !saved.end) {
     return { choice: "off", start: "", end: "" };
   }
   const i = presets.findIndex((p) => p.start === saved.start && p.end === saved.end);
-  return { choice: i >= 0 ? `p:${i}` : "other", start: saved.start, end: saved.end };
+  return {
+    choice: i >= 0 ? `p:${i}` : "other",
+    start: saved.start,
+    end: saved.end,
+  };
 }
 
 /** 選択から実際の時刻（入れない・未選択は null） */
@@ -259,7 +265,24 @@ function PeriodForm({
   });
 
   const submittedCount = days.filter((d) => savedByDate.has(d.date)).length;
-  const blankCount = days.filter((d) => !draft[d.date]?.choice).length;
+  // 締め切りを過ぎた日は送らない（変えられない）
+  const openDays = days.filter((d) => !d.closed);
+  const closedDays = days.filter((d) => d.closed);
+  const blankCount = openDays.filter((d) => !draft[d.date]?.choice).length;
+  // 締め切り前の日を、締め切りごとにまとめて「1/1〜1/15 の分は 12/25 24時まで」
+  const deadlineGroups: {
+    deadline: string;
+    first: DayLabel;
+    last: DayLabel;
+  }[] = [];
+  for (const d of openDays) {
+    if (!d.deadline) continue;
+    const g = deadlineGroups.find((x) => x.deadline === d.deadline);
+    if (g) g.last = d;
+    else deadlineGroups.push({ deadline: d.deadline, first: d, last: d });
+  }
+  const rangeText = (a: DayLabel, b: DayLabel) =>
+    a.date === b.date ? a.label : `${a.label}〜${b.label}`;
 
   function update(date: string, patch: Partial<DayDraft>) {
     setSaved(false);
@@ -270,7 +293,11 @@ function PeriodForm({
     if (choice === "other") {
       // 型から「その他」に切り替えたら、型の時刻を初期値にする
       const t = timesOf(cur, presets);
-      update(date, { choice, start: t?.start ?? cur.start, end: t?.end ?? cur.end });
+      update(date, {
+        choice,
+        start: t?.start ?? cur.start,
+        end: t?.end ?? cur.end,
+      });
     } else {
       update(date, { choice });
     }
@@ -294,7 +321,8 @@ function PeriodForm({
   function submit() {
     setError(null);
     setSaved(false);
-    for (const d of days) {
+    if (openDays.length === 0) return;
+    for (const d of openDays) {
       const v = draft[d.date];
       if (v.choice === "other" && (!v.start || !v.end)) {
         setError(`${d.label} の始まりと終わりを選んでください`);
@@ -310,9 +338,13 @@ function PeriodForm({
     startTransition(async () => {
       const result = await submitTimeAvailability({
         storeId: store.id,
-        days: days.map((d) => {
+        days: openDays.map((d) => {
           const t = timesOf(draft[d.date], presets);
-          return { businessDate: d.date, start: t?.start ?? null, end: t?.end ?? null };
+          return {
+            businessDate: d.date,
+            start: t?.start ?? null,
+            end: t?.end ?? null,
+          };
         }),
       });
       if (result.error) {
@@ -344,10 +376,51 @@ function PeriodForm({
       <p className="px-5 pt-3 text-xs text-muted-foreground">
         日ごとに入れる時間を選んでください。合う時間が無ければ「その他」で30分単位で選べます。選ばなかった日は「入れない」で出します。日付が変わったあとは「翌」が付きます。
       </p>
+      {(deadlineGroups.length > 0 || closedDays.length > 0) && (
+        <ul className="space-y-1 px-5 pt-2 text-sm" data-testid="availability-deadlines">
+          {deadlineGroups.map((g) => (
+            <li key={g.deadline} className="flex items-start gap-1.5 font-medium text-amber-800">
+              <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {rangeText(g.first, g.last)} の分は {formatDeadline(g.deadline)}
+            </li>
+          ))}
+          {closedDays.length > 0 && (
+            <li
+              className="flex items-start gap-1.5 text-muted-foreground"
+              data-testid="deadline-closed"
+            >
+              <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {rangeText(closedDays[0], closedDays[closedDays.length - 1])} は
+              {DEADLINE_CLOSED_MESSAGE}
+            </li>
+          )}
+        </ul>
+      )}
 
       <ul className="divide-y divide-border px-5">
         {days.map((d, i) => {
           const v = draft[d.date] ?? { choice: "", start: "", end: "" };
+          if (d.closed) {
+            const t = timesOf(v, presets);
+            return (
+              <li
+                key={d.date}
+                className="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 py-2.5 sm:grid-cols-[6rem_1fr]"
+                data-date={d.date}
+                data-closed="true"
+              >
+                <span className="text-sm font-medium text-muted-foreground">{d.label}</span>
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+                  {t
+                    ? formatBusinessRange(t.start, t.end, dayChange)
+                    : v.choice === "off"
+                      ? "入れない"
+                      : "出していません"}
+                </span>
+              </li>
+            );
+          }
           const ov = overlapsFor(d.date);
           return (
             <li key={d.date} className="space-y-1.5 py-2.5" data-date={d.date}>
@@ -437,27 +510,29 @@ function PeriodForm({
         })}
       </ul>
 
-      <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-card/95 px-5 py-3 backdrop-blur">
-        {error && (
-          <p className="mr-auto text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
-        {saved && !error && (
-          <p className="mr-auto text-sm text-green-700" role="status">
-            出しました
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={submit}
-          disabled={isPending}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
-        >
-          {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {period.label}の入れる時間を出す
-        </button>
-      </div>
+      {openDays.length > 0 && (
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-card/95 px-5 py-3 backdrop-blur">
+          {error && (
+            <p className="mr-auto text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+          {saved && !error && (
+            <p className="mr-auto text-sm text-green-700" role="status">
+              出しました
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={isPending}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-60"
+          >
+            {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+            {period.label}の入れる時間を出す
+          </button>
+        </div>
+      )}
     </section>
   );
 }

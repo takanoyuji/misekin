@@ -18,6 +18,8 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
+  setTimeAvailabilityByAdmin,
+  updateTimeAvailabilityDeadlines,
   updateTimeShiftPresets,
   fillTimeShiftsFromAvailability,
   publishTimeShifts,
@@ -480,5 +482,133 @@ describe.skipIf(!HAS_DB)("時刻で組む在店予定（実DB）", () => {
     });
     expect(f.createdCount).toBe(1);
     expect(f.overlapCount).toBe(1); // 星狼の d2 は 19:00〜22:00
+  });
+
+  // ------------------------------------------------------------
+  // 入れる時間の締め切り（2026-12-07）
+  // ------------------------------------------------------------
+
+  it("締め切り: 設定は文で入れて監査ログを残す。キャスト・読めない文は弾く", async () => {
+    asUser(castUserId);
+    const denied = await updateTimeAvailabilityDeadlines(
+      organizationId,
+      timeStore2Id,
+      "1-15: 前月25日"
+    );
+    expect(denied.error).toBeDefined();
+
+    asUser(adminUserId);
+    const bad = await updateTimeAvailabilityDeadlines(organizationId, timeStore2Id, "毎月25日");
+    expect(bad.error).toContain("読めません");
+    const noFlag = await updateTimeAvailabilityDeadlines(organizationId, slotStoreId, "1-15: 前月25日");
+    expect(noFlag.error).toBeDefined();
+
+    const ok = await updateTimeAvailabilityDeadlines(
+      organizationId,
+      timeStore2Id,
+      "1-15: 前月25日\n16-31: 前月28日"
+    );
+    expect(ok.error).toBeUndefined();
+    const store = await db.store.findUniqueOrThrow({ where: { id: timeStore2Id } });
+    expect(store.timeAvailabilityDeadlines).toEqual([
+      { fromDay: 1, toDay: 15, monthsBefore: 1, closeDay: 25 },
+      { fromDay: 16, toDay: 31, monthsBefore: 1, closeDay: 28 },
+    ]);
+    const log = await db.auditLog.findFirst({
+      where: { storeId: timeStore2Id, reason: "入れる時間の締め切りを変更" },
+    });
+    expect(log).not.toBeNull();
+  });
+
+  it("締め切り: 過ぎた日はキャストが出せない（サーバーで拒否・何も書かない）。お店は直せる。外すと出せる", async () => {
+    // 2か月前の1日が締め切り → 近い日はどれも過ぎている
+    await db.store.update({
+      where: { id: timeStore2Id },
+      data: { timeAvailabilityDeadlines: [{ fromDay: 1, toDay: 31, monthsBefore: 2, closeDay: 1 }] },
+    });
+    asUser(castUserId);
+    const before = await db.shiftTimeAvailability.findMany({
+      where: { staffId, storeId: timeStore2Id },
+      orderBy: { businessDate: "asc" },
+    });
+    const r = await submitTimeAvailability({
+      storeId: timeStore2Id,
+      days: [{ businessDate: d3, start: "18:00", end: "22:00" }],
+    });
+    expect(r.error).toContain("締め切りを過ぎています。変更はお店に連絡してください");
+    const after = await db.shiftTimeAvailability.findMany({
+      where: { staffId, storeId: timeStore2Id },
+      orderBy: { businessDate: "asc" },
+    });
+    expect(after).toEqual(before);
+
+    // キャストは「お店で直す」経路も使えない
+    const castFix = await setTimeAvailabilityByAdmin(organizationId, {
+      storeId: timeStore2Id,
+      staffId,
+      businessDate: d3,
+      start: "18:00",
+      end: "22:00",
+    });
+    expect(castFix.error).toBeDefined();
+
+    // お店（管理者）は締め切り後も直せる。監査ログを残す
+    asUser(adminUserId);
+    const fix = await setTimeAvailabilityByAdmin(organizationId, {
+      storeId: timeStore2Id,
+      staffId,
+      businessDate: d3,
+      start: "18:00",
+      end: "22:00",
+    });
+    expect(fix.error).toBeUndefined();
+    const row = await db.shiftTimeAvailability.findUniqueOrThrow({
+      where: { staffId_storeId_businessDate: { staffId, storeId: timeStore2Id, businessDate: d3 } },
+    });
+    expect(row.type).toBe("AVAILABLE");
+    expect(row.endAt!.getTime() - row.startAt!.getTime()).toBe(4 * 3600_000);
+    const off = await setTimeAvailabilityByAdmin(organizationId, {
+      storeId: timeStore2Id,
+      staffId,
+      businessDate: d3,
+      start: null,
+      end: null,
+    });
+    expect(off.error).toBeUndefined();
+    const offRow = await db.shiftTimeAvailability.findUniqueOrThrow({
+      where: { staffId_storeId_businessDate: { staffId, storeId: timeStore2Id, businessDate: d3 } },
+    });
+    expect(offRow.type).toBe("UNAVAILABLE");
+    expect(offRow.startAt).toBeNull();
+    expect(
+      await db.auditLog.count({ where: { storeId: timeStore2Id, reason: "入れる時間をお店で変更" } })
+    ).toBe(2);
+
+    // フラグの無い店では使えない
+    const noFlag = await setTimeAvailabilityByAdmin(organizationId, {
+      storeId: slotStoreId,
+      staffId,
+      businessDate: d3,
+      start: "18:00",
+      end: "22:00",
+    });
+    expect(noFlag.error).toBeDefined();
+
+    // 締め切りを外すと（空）キャストはまた出せる
+    const clear = await updateTimeAvailabilityDeadlines(organizationId, timeStore2Id, "");
+    expect(clear.error).toBeUndefined();
+    asUser(castUserId);
+    const again = await submitTimeAvailability({
+      storeId: timeStore2Id,
+      days: [{ businessDate: d3, start: "19:00", end: "23:00" }],
+    });
+    expect(again.error).toBeUndefined();
+
+    // 締め切りの無い店（星狼）は従来どおり出せる
+    const plain = await submitTimeAvailability({
+      storeId: timeStoreId,
+      days: [{ businessDate: d3, start: "19:00", end: "23:00" }],
+    });
+    expect(plain.error).toBeUndefined();
   });
 });

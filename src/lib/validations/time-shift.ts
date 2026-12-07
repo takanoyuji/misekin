@@ -27,6 +27,15 @@ export const timeAvailabilitySubmitSchema = z.object({
     .max(62),
 });
 
+/** お店（管理者）がキャストの入れる時間を直す（締め切り後も）。両方 null で「入れない」 */
+export const timeAvailabilityAdminSchema = z.object({
+  storeId: z.string().cuid(),
+  staffId: z.string().cuid(),
+  businessDate: dateStr,
+  start: timeStr.nullable(),
+  end: timeStr.nullable(),
+});
+
 /** 管理者が在店予定を作る・直す（1キャスト・1営業日・1区間） */
 export const timeShiftUpsertSchema = z.object({
   storeId: z.string().cuid(),
@@ -47,5 +56,6 @@ export const timeShiftRangeSchema = z
   .refine((v) => v.from <= v.to, { message: "期間が正しくありません" });
 
 export type TimeAvailabilitySubmitInput = z.infer<typeof timeAvailabilitySubmitSchema>;
+export type TimeAvailabilityAdminInput = z.infer<typeof timeAvailabilityAdminSchema>;
 export type TimeShiftUpsertInput = z.infer<typeof timeShiftUpsertSchema>;
 export type TimeShiftRangeInput = z.infer<typeof timeShiftRangeSchema>;

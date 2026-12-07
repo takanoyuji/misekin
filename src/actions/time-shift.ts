@@ -26,10 +26,18 @@ import {
   toBusinessInterval,
 } from "@/lib/business/time-shift";
 import {
+  DEADLINE_CLOSED_MESSAGE,
+  isPastDeadline,
+  parseDeadlineRuleText,
+  parseDeadlineRules,
+} from "@/lib/business/time-availability-deadline";
+import {
   timeAvailabilitySubmitSchema,
+  timeAvailabilityAdminSchema,
   timeShiftUpsertSchema,
   timeShiftRangeSchema,
   type TimeAvailabilitySubmitInput,
+  type TimeAvailabilityAdminInput,
   type TimeShiftUpsertInput,
   type TimeShiftRangeInput,
 } from "@/lib/validations/time-shift";
@@ -56,6 +64,8 @@ function shortDate(businessDate: string): string {
  * 入れる時間を期間ぶんまとめて出す（出し直しは上書き）。
  * 時刻のある日は AVAILABLE、開始・終了とも空の日は UNAVAILABLE（入れない）で保存する。
  * 出せるのは今日（営業日）以降の、当期と翌期の日だけ。
+ * 店に締め切り（Store.timeAvailabilityDeadlines）があれば、過ぎた日は1日でも含むと全体を拒否する
+ * （画面は過ぎた日を送らない。変更はお店＝setTimeAvailabilityByAdmin で）。
  */
 export async function submitTimeAvailability(
   input: TimeAvailabilitySubmitInput
@@ -83,6 +93,7 @@ export async function submitTimeAvailability(
             dayChangeMinute: true,
             shiftPeriodUnit: true,
             shiftPeriodStartDay: true,
+            timeAvailabilityDeadlines: true,
           },
         },
       },
@@ -104,6 +115,8 @@ export async function submitTimeAvailability(
       2
     );
     const lastDay = periods[periods.length - 1].end;
+    const deadlines = parseDeadlineRules(store.timeAvailabilityDeadlines);
+    const now = new Date();
 
     const seen = new Set<string>();
     const rows: {
@@ -120,6 +133,9 @@ export async function submitTimeAvailability(
       seen.add(d.businessDate);
       if (d.businessDate < today || d.businessDate > lastDay) {
         return { error: `${shortDate(d.businessDate)} は出せる期間の外です` };
+      }
+      if (isPastDeadline(d.businessDate, deadlines, store.timezone, now)) {
+        return { error: `${shortDate(d.businessDate)} は${DEADLINE_CLOSED_MESSAGE}` };
       }
       const note = d.note?.trim() ? d.note.trim() : null;
       if (!d.start && !d.end) {
@@ -569,5 +585,117 @@ export async function updateTimeShiftPresets(
     return { success: true, data: parsed.presets };
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : "時間の型の保存に失敗しました" };
+  }
+}
+
+// ------------------------------------------------------------
+// 入れる時間の締め切り（Store.timeAvailabilityDeadlines。2026-12-07）
+// ------------------------------------------------------------
+
+/** 締め切りを変える（「1-15: 前月25日」を1行1組。空で締め切りなし）。監査ログを残す */
+export async function updateTimeAvailabilityDeadlines(
+  organizationId: string,
+  storeId: string,
+  text: string
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+  if (typeof text !== "string" || text.length > 500) return { error: "入力値が不正です" };
+
+  try {
+    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const parsed = parseDeadlineRuleText(text);
+    if (!parsed.ok) return { error: parsed.error };
+
+    const before = await db.store.findUnique({
+      where: { id: storeId },
+      select: { timeAvailabilityDeadlines: true },
+    });
+    await db.store.update({
+      where: { id: storeId },
+      data: { timeAvailabilityDeadlines: parsed.rules as unknown as object },
+    });
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "STORE_UPDATE",
+      targetType: "Store",
+      targetId: storeId,
+      storeId,
+      before: { timeAvailabilityDeadlines: before?.timeAvailabilityDeadlines ?? [] },
+      after: { timeAvailabilityDeadlines: parsed.rules },
+      reason: "入れる時間の締め切りを変更",
+    });
+    revalidatePath(`/stores/${storeId}`);
+    revalidatePath("/my-shifts");
+    return { success: true, data: parsed.rules };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "締め切りの保存に失敗しました" };
+  }
+}
+
+/**
+ * お店（店長・オーナー）がキャストの入れる時間を直す。締め切りの後でも直せる。
+ * start/end があれば「入れる」、両方空なら「入れない」。監査ログを残す。
+ */
+export async function setTimeAvailabilityByAdmin(
+  organizationId: string,
+  input: TimeAvailabilityAdminInput
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+
+  const parsed = timeAvailabilityAdminSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "入力値が不正です" };
+  }
+  const { storeId, staffId, businessDate, start, end } = parsed.data;
+
+  try {
+    const store = await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const staffStore = await db.staffStore.findFirst({
+      where: { staffId, storeId, isActive: true, staff: { organizationId } },
+      select: { id: true },
+    });
+    if (!staffStore) return { error: "このキャストはこの店舗に所属していません" };
+
+    let row: { type: "AVAILABLE" | "UNAVAILABLE"; startAt: Date | null; endAt: Date | null };
+    if (!start && !end) {
+      row = { type: "UNAVAILABLE", startAt: null, endAt: null };
+    } else if (!start || !end) {
+      return { error: `${start ? "終わり" : "始まり"}を選んでください` };
+    } else {
+      const iv = toBusinessInterval(businessDate, start, end, store.timezone, store);
+      if (!iv.ok) return { error: iv.error };
+      row = { type: "AVAILABLE", startAt: iv.startAt, endAt: iv.endAt };
+    }
+
+    const before = await db.shiftTimeAvailability.findUnique({
+      where: { staffId_storeId_businessDate: { staffId, storeId, businessDate } },
+      select: { type: true, startAt: true, endAt: true },
+    });
+    const saved = await db.shiftTimeAvailability.upsert({
+      where: { staffId_storeId_businessDate: { staffId, storeId, businessDate } },
+      create: { organizationId, storeId, staffId, businessDate, ...row },
+      update: row,
+      select: { id: true },
+    });
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "ATTENDANCE_MODIFY",
+      targetType: "ShiftTimeAvailability",
+      targetId: saved.id,
+      staffId,
+      storeId,
+      reason: "入れる時間をお店で変更",
+      before: before ?? null,
+      after: row,
+    });
+    revalidatePath("/shifts");
+    revalidatePath("/my-shifts");
+    return { success: true };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "入れる時間の保存に失敗しました" };
   }
 }

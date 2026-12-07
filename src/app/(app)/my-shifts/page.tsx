@@ -18,6 +18,11 @@ import { AvailabilityBoard } from "./availability-board";
 import { TimeAvailabilityForm } from "./time-availability-form";
 import { instantToTime, parseTimePresets } from "@/lib/business/time-shift";
 import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
+import {
+  deadlineDateFor,
+  isPastDeadline,
+  parseDeadlineRules,
+} from "@/lib/business/time-availability-deadline";
 
 /** 時刻で組む店（星狼）だけの人は「入れる時間」 */
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +38,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TZ = "Asia/Tokyo";
+
+/** 入れる時間の締め切り（店に設定があれば）を日ごとに付ける */
+function withDeadlines<T extends { date: string }>(
+  days: T[],
+  value: unknown,
+  timezone: string
+): (T & { deadline: string | null; closed: boolean })[] {
+  const rules = parseDeadlineRules(value);
+  const now = new Date();
+  return days.map((d) => ({
+    ...d,
+    deadline: deadlineDateFor(d.date, rules),
+    closed: isPastDeadline(d.date, rules, timezone, now),
+  }));
+}
 
 export default async function MyShiftsPage() {
   const session = await auth();
@@ -76,6 +96,7 @@ export default async function MyShiftsPage() {
           shiftPeriodStartDay: true,
           timeBasedShifts: true,
           timeShiftPresets: true,
+          timeAvailabilityDeadlines: true,
           timezone: true,
           dayChangeHour: true,
           dayChangeMinute: true,
@@ -239,7 +260,7 @@ export default async function MyShiftsPage() {
               dayChangeMinute: s.dayChangeMinute,
             },
             presets: parseTimePresets(s.timeShiftPresets, s),
-            days: storeDays.get(s.id) ?? [],
+            days: withDeadlines(storeDays.get(s.id) ?? [], s.timeAvailabilityDeadlines, s.timezone),
             periods: storePeriods.get(s.id) ?? [],
           }))}
           availabilities={timeAvailabilities.map((a) => ({

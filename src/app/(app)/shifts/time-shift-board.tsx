@@ -2,6 +2,7 @@
 
 /**
  * 在店予定の表（日×キャスト）。セルを押すと、その日のそのキャストの在店予定を30分単位で作る・直す・消す。
+ * 同じ画面でキャストの入れる時間もお店が直せる（締め切りの後でも。2026-12-07）。
  * 仕様: docs/requirements.md 3.11
  */
 import { useMemo, useState, useTransition } from "react";
@@ -13,6 +14,7 @@ import {
   fillTimeShiftsFromAvailability,
   publishTimeShifts,
   removeTimeShift,
+  setTimeAvailabilityByAdmin,
   upsertTimeShift,
 } from "@/actions/time-shift";
 import {
@@ -413,6 +415,30 @@ function ShiftDialog({
     });
   }
 
+  /** キャストの入れる時間をお店で直す（締め切り後も）。off=true で「入れない」 */
+  function saveAvailability(off: boolean) {
+    if (!off && (!start || !end)) {
+      setError("始まりと終わりを選んでください");
+      return;
+    }
+    setError(null);
+    startTransition(async () => {
+      const r = await setTimeAvailabilityByAdmin(organizationId, {
+        storeId,
+        staffId: cast.id,
+        businessDate: day.date,
+        start: off ? null : start,
+        end: off ? null : end,
+      });
+      if (r.error) {
+        setError(r.error);
+        return;
+      }
+      router.refresh();
+      onClose();
+    });
+  }
+
   function remove() {
     if (!shift) return;
     if (
@@ -548,6 +574,26 @@ function ShiftDialog({
               公開済みです。直すと「公開後の変更」に数えます。
             </p>
           )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span className="text-muted-foreground">入れる時間を直す:</span>
+            <button
+              type="button"
+              onClick={() => saveAvailability(false)}
+              disabled={isPending}
+              className="text-primary underline underline-offset-2 disabled:opacity-50"
+            >
+              上の時刻にする
+            </button>
+            <button
+              type="button"
+              onClick={() => saveAvailability(true)}
+              disabled={isPending}
+              className="text-primary underline underline-offset-2 disabled:opacity-50"
+            >
+              入れないにする
+            </button>
+          </div>
 
           {error && (
             <p className="mt-3 text-sm text-destructive" role="alert">
