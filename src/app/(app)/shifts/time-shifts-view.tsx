@@ -23,6 +23,7 @@ import {
   instantToTime,
   parseTimePresets,
 } from "@/lib/business/time-shift";
+import { parseDayTargets } from "@/lib/business/time-shift-day-targets";
 import { TimeShiftBoard } from "./time-shift-board";
 
 function addDaysStr(date: string, days: number): string {
@@ -53,6 +54,7 @@ export async function TimeShiftsView({
       shiftPeriodUnit: true,
       shiftPeriodStartDay: true,
       timeShiftPresets: true,
+      timeShiftDayTargets: true,
     },
   });
   const tz = store.timezone;
@@ -196,6 +198,7 @@ export async function TimeShiftsView({
           };
         })}
         presets={parseTimePresets(store.timeShiftPresets, store)}
+        dayTargets={parseDayTargets(store.timeShiftDayTargets)}
         otherShifts={otherShifts.map((o) => ({
           staffId: o.staffId,
           businessDate: o.businessDate,

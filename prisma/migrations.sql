@@ -521,3 +521,6 @@ ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeShiftPresets" JSONB NOT NULL 
 
 -- AddTimeAvailabilityDeadlines: 入れる時間の提出の締め切り（星狼。2026-12-07）。[{fromDay,toDay,monthsBefore,closeDay}]。追加のみ
 ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeAvailabilityDeadlines" JSONB NOT NULL DEFAULT '[]';
+
+-- AddTimeShiftDayTargets: 日ごとの目標の在店人数（星狼。2026-12-27）。{"YYYY-MM-DD": 人数}。追加のみ
+ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeShiftDayTargets" JSONB NOT NULL DEFAULT '{}';

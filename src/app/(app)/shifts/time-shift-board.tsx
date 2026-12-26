@@ -15,6 +15,7 @@ import {
   publishTimeShifts,
   removeTimeShift,
   setTimeAvailabilityByAdmin,
+  setTimeShiftDayTarget,
   upsertTimeShift,
 } from "@/actions/time-shift";
 import {
@@ -75,6 +76,8 @@ interface Props {
   shifts: ShiftCell[];
   presets: TimePreset[];
   otherShifts: OtherShift[];
+  /** 日ごとの目標の在店人数 {"YYYY-MM-DD": 人数}（2026-12-27 透） */
+  dayTargets: Record<string, number>;
 }
 
 interface Editing {
@@ -318,14 +321,32 @@ export function TimeShiftBoard(props: Props) {
                     {d.label}
                     {(() => {
                       const n = staffByDay.get(d.date);
-                      if (!n) return null;
+                      const count = n?.all.size ?? 0;
+                      const target = props.dayTargets[d.date];
+                      const short = target !== undefined && count < target;
                       return (
-                        <span className="block text-[10px] font-normal text-muted-foreground" data-testid="day-staff-count">
-                          在店 <strong className="font-numeric text-foreground">{n.all.size}</strong>人
-                          {n.published.size < n.all.size && `（公開${n.published.size}）`}
+                        <span
+                          className={`block text-[10px] font-normal ${short ? "text-red-600" : "text-muted-foreground"}`}
+                          data-testid="day-staff-count"
+                          data-short={short ? "1" : undefined}
+                        >
+                          在店 <strong className={`font-numeric ${short ? "text-red-600" : "text-foreground"}`}>{count}</strong>
+                          {target !== undefined ? ` / ${target}` : ""}人
+                          {n && n.published.size < n.all.size && `（公開${n.published.size}）`}
                         </span>
                       );
                     })()}
+                    <DayTargetInput
+                      key={`${d.date}:${props.dayTargets[d.date] ?? ""}`}
+                      value={props.dayTargets[d.date]}
+                      disabled={isPending}
+                      onSave={(v) =>
+                        run(null, async () => {
+                          const r = await setTimeShiftDayTarget(organizationId, storeId, d.date, v);
+                          return r.error ? { error: r.error } : {};
+                        })
+                      }
+                    />
                   </th>
                   {casts.map((c) => {
                     const a = availAt.get(`${c.id}:${d.date}`);
@@ -674,5 +695,49 @@ function ShiftDialog({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** 日付の下の「目標 □人」。数字を入れて欄を離れると保存。空にすると目標を消す（2026-12-27 透「日毎で足りる」） */
+function DayTargetInput({
+  value,
+  disabled,
+  onSave,
+}: {
+  value: number | undefined;
+  disabled: boolean;
+  onSave: (v: number | null) => void;
+}) {
+  const [text, setText] = useState(value === undefined ? "" : String(value));
+  function commit() {
+    const t = text.trim();
+    const next = t === "" ? null : Number(t);
+    if (next !== null && (!Number.isInteger(next) || next < 0)) {
+      setText(value === undefined ? "" : String(value));
+      return;
+    }
+    if ((next ?? undefined) === value) return;
+    onSave(next);
+  }
+  return (
+    <label className="mt-0.5 flex items-center gap-1 text-[10px] font-normal text-muted-foreground">
+      目標
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={30}
+        value={text}
+        disabled={disabled}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        }}
+        aria-label="この日の目標の在店人数"
+        className="h-5 w-9 rounded border border-input bg-background px-1 text-right font-numeric text-[11px] text-foreground"
+      />
+      人
+    </label>
   );
 }

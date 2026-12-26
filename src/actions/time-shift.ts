@@ -9,6 +9,7 @@
  *   公開後に直すと revisionCount を数え、監査ログを残す（従来のシフトと同じ）。
  *   公開後に消すと行は消さず CANCELLED にする（キャストの画面と API から消え、記録は残る）
  */
+import { MAX_DAY_TARGET, parseDayTargets } from "@/lib/business/time-shift-day-targets";
 import { revalidatePath } from "next/cache";
 import { format } from "date-fns";
 
@@ -585,6 +586,49 @@ export async function updateTimeShiftPresets(
     return { success: true, data: parsed.presets };
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : "時間の型の保存に失敗しました" };
+  }
+}
+
+// ------------------------------------------------------------
+// 日ごとの目標の在店人数（Store.timeShiftDayTargets。2026-12-27 透）
+// ------------------------------------------------------------
+
+/** その日の目標の人数を入れる（null で消す）。店の管理者だけ。監査ログを残す */
+export async function setTimeShiftDayTarget(
+  organizationId: string,
+  storeId: string,
+  businessDate: string,
+  target: number | null
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+  if (typeof businessDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(businessDate)) return { error: "日付が不正です" };
+  if (target !== null && (!Number.isInteger(target) || target < 0 || target > MAX_DAY_TARGET)) {
+    return { error: `目標の人数は0〜${MAX_DAY_TARGET}の整数で入れてください` };
+  }
+  try {
+    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const before = await db.store.findUnique({ where: { id: storeId }, select: { timeShiftDayTargets: true } });
+    const targets = parseDayTargets(before?.timeShiftDayTargets);
+    const prev = targets[businessDate] ?? null;
+    if (target === null) delete targets[businessDate];
+    else targets[businessDate] = target;
+    await db.store.update({ where: { id: storeId }, data: { timeShiftDayTargets: targets } });
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "STORE_UPDATE",
+      targetType: "Store",
+      targetId: storeId,
+      storeId,
+      before: { date: businessDate, target: prev },
+      after: { date: businessDate, target },
+      reason: "日ごとの目標の在店人数を変更",
+    });
+    revalidatePath("/shifts");
+    return { success: true };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "目標の人数の保存に失敗しました" };
   }
 }
 
