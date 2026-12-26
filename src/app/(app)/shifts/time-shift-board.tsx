@@ -245,7 +245,8 @@ export function TimeShiftBoard(props: Props) {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
-          <table className="w-full border-collapse text-xs" data-testid="time-shift-table">
+          {/* 表は中身の幅だけにする。w-full だとキャストが少ない店で1人の列が画面いっぱいに広がり見づらい（透 2026-12-26）*/}
+          <table className="w-max border-collapse text-xs" data-testid="time-shift-table">
             <thead>
               <tr className="bg-muted/50">
                 <th
@@ -258,7 +259,7 @@ export function TimeShiftBoard(props: Props) {
                   <th
                     key={c.id}
                     scope="col"
-                    className="min-w-[7.5rem] border-b border-l border-border px-2 py-2 text-left font-medium"
+                    className="w-24 min-w-24 max-w-28 border-b border-l border-border px-2 py-2 text-left font-medium break-words"
                   >
                     {c.displayName}
                   </th>
