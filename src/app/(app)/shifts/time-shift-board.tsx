@@ -111,6 +111,28 @@ export function TimeShiftBoard(props: Props) {
   );
 
   const draftCount = shifts.filter((s) => s.status === "DRAFT").length;
+  // 前半（1〜15日）・後半（16日〜）に分けて公開する（透 2026-12-27「いまのままでは後半まで出てしまう」）。
+  // 期間が15日と16日をまたぐときだけボタンを出す。日付は "YYYY-MM-DD" なので文字列で比べる
+  const mid15 = `${from.slice(0, 8)}15`;
+  const mid16 = `${from.slice(0, 8)}16`;
+  const halves =
+    from <= mid15 && to >= mid16
+      ? [
+          { label: "前半（1〜15日）", from, to: mid15 },
+          { label: "後半（16日〜）", from: mid16, to },
+        ].map((h) => ({
+          ...h,
+          drafts: shifts.filter((s) => s.status === "DRAFT" && s.businessDate >= h.from && s.businessDate <= h.to).length,
+        }))
+      : [];
+  // 日ごとの在店予定の人数（下書き＋公開済み。同じ人は1人）。表の日付の下に出す（透 2026-12-27「その日これで何人なのかわかりにくい」）
+  const staffByDay = new Map<string, { all: Set<string>; published: Set<string> }>();
+  for (const s of shifts) {
+    const e = staffByDay.get(s.businessDate) ?? { all: new Set<string>(), published: new Set<string>() };
+    e.all.add(s.staffId);
+    if (s.status === "PUBLISHED") e.published.add(s.staffId);
+    staffByDay.set(s.businessDate, e);
+  }
   const publishedCount = shifts.filter((s) => s.status === "PUBLISHED").length;
   const revisions = shifts.reduce((n, s) => n + s.revisionCount, 0);
   const submittedCasts = new Set(availabilities.map((a) => a.staffId));
@@ -155,11 +177,13 @@ export function TimeShiftBoard(props: Props) {
     );
   }
 
-  function publish() {
+  function publish(range?: { label: string; from: string; to: string; drafts: number }) {
+    const f = range?.from ?? from;
+    const t = range?.to ?? to;
     run(
-      `下書き ${draftCount}件を公開します。公開するとキャストの画面に出ます。`,
+      `${range ? `${range.label}の` : ""}下書き ${range ? range.drafts : draftCount}件を公開します。公開するとキャストの画面に出ます。`,
       async () => {
-        const r = await publishTimeShifts(organizationId, { storeId, from, to });
+        const r = await publishTimeShifts(organizationId, { storeId, from: f, to: t });
         return r.error ? { error: r.error } : { ok: `${r.publishedCount ?? 0}件を公開しました` };
       }
     );
@@ -193,9 +217,21 @@ export function TimeShiftBoard(props: Props) {
             <Wand2 className="size-4" aria-hidden="true" />
             入れる時間どおりに下書きを作る（{fillable}）
           </button>
+          {halves.map((h) => (
+            <button
+              key={h.from}
+              type="button"
+              onClick={() => publish(h)}
+              disabled={isPending || h.drafts === 0}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-primary px-3 text-sm font-medium text-primary hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-50"
+            >
+              <Send className="size-4" aria-hidden="true" />
+              {h.label}を公開（{h.drafts}）
+            </button>
+          ))}
           <button
             type="button"
-            onClick={publish}
+            onClick={() => publish()}
             disabled={isPending || draftCount === 0}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
           >
@@ -204,7 +240,7 @@ export function TimeShiftBoard(props: Props) {
             ) : (
               <Send className="size-4" aria-hidden="true" />
             )}
-            公開する（{draftCount}）
+            {halves.length ? "全部を公開" : "公開する"}（{draftCount}）
           </button>
         </div>
       </div>
@@ -280,6 +316,16 @@ export function TimeShiftBoard(props: Props) {
                     }`}
                   >
                     {d.label}
+                    {(() => {
+                      const n = staffByDay.get(d.date);
+                      if (!n) return null;
+                      return (
+                        <span className="block text-[10px] font-normal text-muted-foreground" data-testid="day-staff-count">
+                          在店 <strong className="font-numeric text-foreground">{n.all.size}</strong>人
+                          {n.published.size < n.all.size && `（公開${n.published.size}）`}
+                        </span>
+                      );
+                    })()}
                   </th>
                   {casts.map((c) => {
                     const a = availAt.get(`${c.id}:${d.date}`);
