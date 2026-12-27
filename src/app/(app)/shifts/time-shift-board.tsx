@@ -368,7 +368,13 @@ export function TimeShiftBoard(props: Props) {
                             a.type === "UNAVAILABLE" || !a.start || !a.end ? (
                               <span className="text-muted-foreground">入れない</span>
                             ) : (
-                              <span className="whitespace-nowrap rounded-sm border border-green-300 bg-green-50 px-1 font-numeric text-green-800">
+                              // 在店予定を入れたら、入れる時間の色は消して文字だけにする（2026-12-27 透「見づらいので背景の色をオフ」）
+                              <span
+                                className={`whitespace-nowrap rounded-sm px-1 font-numeric ${
+                                  s ? "text-muted-foreground" : "border border-green-300 bg-green-50 text-green-800"
+                                }`}
+                                data-avail-plain={s ? "1" : undefined}
+                              >
                                 {formatBusinessRange(a.start, a.end, dayChange)}
                               </span>
                             )
