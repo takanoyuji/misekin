@@ -20,6 +20,11 @@ import {
 import { slotTimes } from "@/lib/business/shift-slot-time";
 import { slotAppliesOn } from "@/lib/business/slot-days";
 import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
+import {
+  PAST_SHIFT_LOCKED_MESSAGE,
+  clampRangeToEditable,
+  isPastBusinessDate,
+} from "@/lib/business/past-shift-lock";
 
 interface ActionResult {
   success?: boolean;
@@ -60,6 +65,7 @@ export async function createShift(
 
   try {
     const store = await assertStoreAccess(session.user.id, organizationId, storeId);
+    if (isPastBusinessDate(businessDate, store)) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     // スタッフがその店舗に所属しているか
     const staffStore = await db.staffStore.findFirst({
@@ -123,11 +129,12 @@ export async function updateShift(
   try {
     const shift = await db.shift.findFirst({
       where: { id: shiftId, organizationId },
-      select: { id: true, storeId: true, status: true, staffId: true },
+      select: { id: true, storeId: true, status: true, staffId: true, businessDate: true },
     });
     if (!shift) return { error: "シフトが見つかりません" };
 
-    await assertStoreAccess(session.user.id, organizationId, shift.storeId);
+    const store = await assertStoreAccess(session.user.id, organizationId, shift.storeId);
+    if (isPastBusinessDate(shift.businessDate, store)) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     // 公開済みの変更は「確定後変更回数」として計測する（戦略レポートの指標）
     const isPublished = shift.status === "PUBLISHED";
@@ -173,11 +180,12 @@ export async function deleteShift(
   try {
     const shift = await db.shift.findFirst({
       where: { id: shiftId, organizationId },
-      select: { id: true, storeId: true },
+      select: { id: true, storeId: true, businessDate: true },
     });
     if (!shift) return { error: "シフトが見つかりません" };
 
-    await assertStoreAccess(session.user.id, organizationId, shift.storeId);
+    const store = await assertStoreAccess(session.user.id, organizationId, shift.storeId);
+    if (isPastBusinessDate(shift.businessDate, store)) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     await db.shift.delete({ where: { id: shiftId } });
 
@@ -201,14 +209,17 @@ export async function publishShifts(
   if (!session?.user?.id) return { error: "ログインが必要です" };
 
   try {
-    await assertStoreAccess(session.user.id, organizationId, storeId);
+    const store = await assertStoreAccess(session.user.id, organizationId, storeId);
+    // 過ぎた日は公開・非公開を切り替えない。期間の頭が過去なら今日からにする
+    const range = clampRangeToEditable(from, to, store);
+    if (!range) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     const result = await db.shift.updateMany({
       where: {
         organizationId,
         storeId,
         status: "DRAFT",
-        businessDate: { gte: from, lte: to },
+        businessDate: { gte: range.from, lte: range.to },
       },
       data: { status: "PUBLISHED", publishedAt: new Date() },
     });
@@ -219,7 +230,7 @@ export async function publishShifts(
       action: "ATTENDANCE_MODIFY",
       targetType: "Shift",
       storeId,
-      reason: `シフト公開 (${from}〜${to}, ${result.count}件)`,
+      reason: `シフト公開 (${range.from}〜${range.to}, ${result.count}件)`,
     });
 
     revalidatePath("/shifts");
@@ -247,6 +258,10 @@ export async function generateShifts(
 
   try {
     const store = await assertStoreAccess(session.user.id, organizationId, storeId);
+    // 過ぎた日の下書きは消さない・作らない。期間の頭が過去なら今日からにする
+    const range = clampRangeToEditable(from, to, store);
+    if (!range) return { error: PAST_SHIFT_LOCKED_MESSAGE };
+    from = range.from;
 
     // 対象日リスト
     const days: string[] = [];

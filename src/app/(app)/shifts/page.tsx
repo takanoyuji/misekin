@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { isJapaneseHoliday } from "@/lib/business/jp-holiday";
 import { ShiftEditor } from "./shift-editor";
+import { todayBusinessDate } from "@/lib/business/past-shift-lock";
 import { HeadcountPanel } from "./headcount-panel";
 import { getHeadcountGrid } from "@/lib/business/headcount-server";
 import { TimeShiftsView } from "./time-shifts-view";
@@ -89,7 +90,14 @@ export default async function ShiftsPage({
       ...(accessibleStoreIds ? { id: { in: accessibleStoreIds } } : {}),
     },
     orderBy: { name: "asc" },
-    select: { id: true, name: true, timeBasedShifts: true },
+    select: {
+      id: true,
+      name: true,
+      timeBasedShifts: true,
+      timezone: true,
+      dayChangeHour: true,
+      dayChangeMinute: true,
+    },
   });
 
   const params = await searchParams;
@@ -425,6 +433,7 @@ export default async function ShiftsPage({
             businessDate: a.businessDate,
             type: a.type,
           }))}
+          today={selectedStore ? todayBusinessDate(selectedStore) : todayJst}
           weekStart={weekStart}
           weekEnd={weekEnd}
         />

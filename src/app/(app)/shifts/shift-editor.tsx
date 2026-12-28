@@ -11,6 +11,7 @@ import {
 } from "@/actions/shift";
 import { Loader2, Plus, Send, Sparkles, Trash2, X } from "lucide-react";
 import { describeDaysOfWeek, slotAppliesOn } from "@/lib/business/slot-days";
+import { PAST_SHIFT_LOCKED_MESSAGE } from "@/lib/business/past-shift-lock";
 
 type ShiftStatus = "DRAFT" | "PUBLISHED" | "CANCELLED";
 type AvailabilityType = "AVAILABLE" | "UNAVAILABLE" | "PREFERRED";
@@ -65,6 +66,8 @@ interface Props {
   availabilities: Availability[];
   weekStart: string;
   weekEnd: string;
+  /** 店の今日の営業日。これより前の日のシフトは変えられない（透 2026-12-29） */
+  today: string;
 }
 
 const AVAIL_BG: Record<AvailabilityType, string> = {
@@ -84,6 +87,7 @@ export function ShiftEditor({
   availabilities,
   weekStart,
   weekEnd,
+  today,
 }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -391,7 +395,8 @@ export function ShiftEditor({
                           <button
                             type="button"
                             onClick={() => removeShift(shift.id)}
-                            disabled={isPending}
+                            disabled={isPending || d.date < today}
+                            title={d.date < today ? PAST_SHIFT_LOCKED_MESSAGE : undefined}
                             aria-label={`${st.displayName} ${d.label} のシフトを削除`}
                             className="text-muted-foreground hover:text-destructive disabled:opacity-50"
                           >
@@ -402,7 +407,8 @@ export function ShiftEditor({
                         <button
                           type="button"
                           onClick={() => addShift(st.id, d.date)}
-                          disabled={isPending}
+                          disabled={isPending || d.date < today}
+                          title={d.date < today ? PAST_SHIFT_LOCKED_MESSAGE : undefined}
                           aria-label={`${st.displayName} ${d.label} にシフトを追加`}
                           className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground/50 transition-colors hover:bg-background hover:text-primary disabled:opacity-50"
                         >

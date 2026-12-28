@@ -20,6 +20,11 @@ import { requireAdmin, canAccessStore } from "@/lib/auth/permissions";
 import { getSubmissionPeriods } from "@/lib/business/shift-period";
 import { getBusinessDate } from "@/lib/business/business-day";
 import {
+  PAST_SHIFT_LOCKED_MESSAGE,
+  clampRangeToEditable,
+  isPastBusinessDate,
+} from "@/lib/business/past-shift-lock";
+import {
   formatBusinessRange,
   instantToTime,
   intervalsOverlap,
@@ -280,6 +285,7 @@ export async function upsertTimeShift(
 
   try {
     const store = await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    if (isPastBusinessDate(businessDate, store)) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     const staffStore = await db.staffStore.findFirst({
       where: { staffId, storeId, isActive: true, staff: { organizationId } },
@@ -372,10 +378,11 @@ export async function removeTimeShift(
   try {
     const shift = await db.shift.findFirst({
       where: { id: shiftId, organizationId },
-      select: { id: true, storeId: true, staffId: true, status: true },
+      select: { id: true, storeId: true, staffId: true, status: true, businessDate: true },
     });
     if (!shift) return { error: "在店予定が見つかりません" };
-    await assertTimeStoreAccess(session.user.id, organizationId, shift.storeId);
+    const store = await assertTimeStoreAccess(session.user.id, organizationId, shift.storeId);
+    if (isPastBusinessDate(shift.businessDate, store)) return { error: PAST_SHIFT_LOCKED_MESSAGE };
 
     if (shift.status === "DRAFT") {
       await db.shift.delete({ where: { id: shiftId } });
@@ -420,10 +427,14 @@ export async function fillTimeShiftsFromAvailability(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "入力値が不正です" };
   }
-  const { storeId, from, to } = parsed.data;
+  const { storeId } = parsed.data;
 
   try {
-    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const store = await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    // 過ぎた日は作らない・公開しない。期間の頭が過去なら今日からにする
+    const range = clampRangeToEditable(parsed.data.from, parsed.data.to, store);
+    if (!range) return { error: PAST_SHIFT_LOCKED_MESSAGE };
+    const { from, to } = range;
 
     const [availabilities, shifts, members] = await Promise.all([
       db.shiftTimeAvailability.findMany({
@@ -506,10 +517,14 @@ export async function publishTimeShifts(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "入力値が不正です" };
   }
-  const { storeId, from, to } = parsed.data;
+  const { storeId } = parsed.data;
 
   try {
-    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const store = await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    // 過ぎた日は作らない・公開しない。期間の頭が過去なら今日からにする
+    const range = clampRangeToEditable(parsed.data.from, parsed.data.to, store);
+    if (!range) return { error: PAST_SHIFT_LOCKED_MESSAGE };
+    const { from, to } = range;
 
     const result = await db.shift.updateMany({
       where: {

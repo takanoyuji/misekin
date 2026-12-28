@@ -24,6 +24,7 @@ import {
   type DayChange,
   type TimePreset,
 } from "@/lib/business/time-shift";
+import { PAST_SHIFT_LOCKED_MESSAGE } from "@/lib/business/past-shift-lock";
 
 interface DayLabel {
   date: string;
@@ -113,7 +114,11 @@ export function TimeShiftBoard(props: Props) {
     [shifts]
   );
 
-  const draftCount = shifts.filter((s) => s.status === "DRAFT").length;
+  // 過ぎた日（今日の営業日より前）のシフトは変えられない（透 2026-12-29）。サーバーも弾く。
+  // 件数とボタンは、実際に動く今日以降の分で数える
+  const isPast = (date: string) => date < props.today;
+  const draftCount = shifts.filter((s) => s.status === "DRAFT" && !isPast(s.businessDate)).length;
+  const hasPastDays = days.some((d) => isPast(d.date));
   // 前半（1〜15日）・後半（16日〜）に分けて公開する（透 2026-12-27「いまのままでは後半まで出てしまう」）。
   // 期間が15日と16日をまたぐときだけボタンを出す。日付は "YYYY-MM-DD" なので文字列で比べる
   const mid15 = `${from.slice(0, 8)}15`;
@@ -125,7 +130,9 @@ export function TimeShiftBoard(props: Props) {
           { label: "後半（16日〜）", from: mid16, to },
         ].map((h) => ({
           ...h,
-          drafts: shifts.filter((s) => s.status === "DRAFT" && s.businessDate >= h.from && s.businessDate <= h.to).length,
+          drafts: shifts.filter(
+            (s) => s.status === "DRAFT" && !isPast(s.businessDate) && s.businessDate >= h.from && s.businessDate <= h.to
+          ).length,
         }))
       : [];
   // 日ごとの在店予定の人数（下書き＋公開済み。同じ人は1人）。表の日付の下に出す（透 2026-12-27「その日これで何人なのかわかりにくい」）
@@ -144,6 +151,7 @@ export function TimeShiftBoard(props: Props) {
       a.type !== "UNAVAILABLE" &&
       a.start &&
       a.end &&
+      !isPast(a.businessDate) &&
       !shiftAt.has(`${a.staffId}:${a.businessDate}`) &&
       casts.some((c) => c.id === a.staffId)
   ).length;
@@ -263,6 +271,12 @@ export function TimeShiftBoard(props: Props) {
         </p>
       )}
 
+      {hasPastDays && (
+        <p className="text-xs text-muted-foreground" data-testid="past-shift-note">
+          {PAST_SHIFT_LOCKED_MESSAGE}（灰色の日）
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm border border-green-300 bg-green-50" />
@@ -307,7 +321,11 @@ export function TimeShiftBoard(props: Props) {
             </thead>
             <tbody>
               {days.map((d) => (
-                <tr key={d.date} className={d.date === props.today ? "bg-primary/5" : ""}>
+                <tr
+                  key={d.date}
+                  className={d.date === props.today ? "bg-primary/5" : isPast(d.date) ? "bg-muted/40" : ""}
+                  data-past={isPast(d.date) ? "1" : undefined}
+                >
                   <th
                     scope="row"
                     className={`sticky left-0 z-10 border-b border-border bg-card px-2 py-1.5 text-left font-medium ${
@@ -361,8 +379,14 @@ export function TimeShiftBoard(props: Props) {
                           onClick={() =>
                             setEditing({ cast: c, day: d, availability: a, shift: s, others: elsewhere })
                           }
-                          aria-label={`${d.label} ${c.displayName} の在店予定を編集`}
-                          className="flex min-h-12 w-full flex-col items-start gap-1 px-1.5 py-1.5 text-left hover:bg-muted/60"
+                          disabled={isPast(d.date)}
+                          title={isPast(d.date) ? PAST_SHIFT_LOCKED_MESSAGE : undefined}
+                          aria-label={
+                            isPast(d.date)
+                              ? `${d.label} ${c.displayName} の在店予定（過ぎた日のため変更できません）`
+                              : `${d.label} ${c.displayName} の在店予定を編集`
+                          }
+                          className="flex min-h-12 w-full flex-col items-start gap-1 px-1.5 py-1.5 text-left hover:bg-muted/60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                         >
                           {a ? (
                             a.type === "UNAVAILABLE" || !a.start || !a.end ? (

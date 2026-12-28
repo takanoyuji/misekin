@@ -33,6 +33,7 @@ import { getBusinessDate } from "@/lib/business/business-day";
 import { generateApiKey } from "@/lib/api/api-key";
 import { isTimeBasedShiftsOnly } from "@/lib/business/time-shift-scope";
 import { GET as getShiftsApi } from "@/app/api/v1/shifts/route";
+import { PAST_SHIFT_LOCKED_MESSAGE } from "@/lib/business/past-shift-lock";
 
 const HAS_DB = Boolean(process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("johndoe"));
 
@@ -610,5 +611,55 @@ describe.skipIf(!HAS_DB)("時刻で組む在店予定（実DB）", () => {
       days: [{ businessDate: d3, start: "19:00", end: "23:00" }],
     });
     expect(plain.error).toBeUndefined();
+  });
+
+  it("過ぎた日（昨日以前の営業日）の在店予定は、作る・直す・消す・公開するのどれもできない（透 2026-12-29）", async () => {
+    asUser(adminUserId);
+    const yesterday = addDays(today, -1);
+    // 昨日の下書きを直接入れておく（画面・アクションからは作れないため）
+    const past = await db.shift.create({
+      data: {
+        organizationId,
+        storeId: timeStoreId,
+        staffId,
+        businessDate: yesterday,
+        startAt: new Date(`${yesterday}T09:00:00Z`),
+        endAt: new Date(`${yesterday}T12:00:00Z`),
+        status: "DRAFT",
+        createdByUserId: adminUserId,
+      },
+    });
+
+    const upd = await upsertTimeShift(organizationId, {
+      storeId: timeStoreId,
+      staffId,
+      businessDate: yesterday,
+      start: "19:00",
+      end: "22:00",
+    });
+    expect(upd.error).toBe(PAST_SHIFT_LOCKED_MESSAGE);
+    const rm = await removeTimeShift(organizationId, past.id);
+    expect(rm.error).toBe(PAST_SHIFT_LOCKED_MESSAGE);
+
+    // 期間の頭が過去なら今日からにする: 昨日の下書きは公開されない
+    const pub = await publishTimeShifts(organizationId, { storeId: timeStoreId, from: yesterday, to: yesterday });
+    expect(pub.error).toBe(PAST_SHIFT_LOCKED_MESSAGE);
+    const pub2 = await publishTimeShifts(organizationId, { storeId: timeStoreId, from: yesterday, to: d3 });
+    expect(pub2.error).toBeUndefined();
+
+    const after = await db.shift.findUniqueOrThrow({ where: { id: past.id } });
+    expect(after.status).toBe("DRAFT");
+    expect(after.startAt.getTime()).toBe(past.startAt.getTime());
+
+    // 従来の時間帯のシフトも昨日の分は作れない
+    const old = await createShift(organizationId, {
+      storeId: slotStoreId,
+      slotId,
+      staffId,
+      businessDate: yesterday,
+    });
+    expect(old.error).toBe(PAST_SHIFT_LOCKED_MESSAGE);
+
+    await db.shift.delete({ where: { id: past.id } });
   });
 });
