@@ -722,4 +722,35 @@ describe.skipIf(!HAS_DB)("時刻で組む在店予定（実DB）", () => {
       await db.user.delete({ where: { id: u2.id } });
     }
   });
+
+  it("人が足りない日: 公開済みでキャスト（内勤を除く）が1名以下の今日以降の日を返す（透 2026-12-29）", async () => {
+    const { getShortDaysForStaff } = await import("@/lib/shift-short-days");
+    const store = await db.store.findUniqueOrThrow({ where: { id: timeStoreId } });
+    const today = getBusinessDate(new Date(), store.timezone, store.dayChangeHour, store.dayChangeMinute);
+    const d2 = addDays(today, 2);
+    const at = (d: string, h: number) => new Date(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
+    const made = await db.shift.create({
+      data: {
+        organizationId,
+        storeId: timeStoreId,
+        staffId,
+        businessDate: d2,
+        startAt: at(d2, 19),
+        endAt: at(d2, 22),
+        status: "PUBLISHED",
+      },
+    });
+    try {
+      const r = await getShortDaysForStaff(staffId, organizationId);
+      const mine = r.find((x) => x.storeId === timeStoreId);
+      expect(mine?.dates).toContain(d2); // キャスト1名 → 足りない
+      // 内勤にすると、内勤だけの日になる → まだ足りない
+      await db.staffStore.updateMany({ where: { storeId: timeStoreId, staffId }, data: { isInternalStaff: true } });
+      const r2 = await getShortDaysForStaff(staffId, organizationId);
+      expect(r2.find((x) => x.storeId === timeStoreId)?.dates).toContain(d2);
+    } finally {
+      await db.staffStore.updateMany({ where: { storeId: timeStoreId, staffId }, data: { isInternalStaff: false } });
+      await db.shift.delete({ where: { id: made.id } });
+    }
+  });
 });

@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 import { toZonedTime } from "date-fns-tz";
 import { PageHeader } from "@/components/common/page-header";
+import { getShortDaysForStaff } from "@/lib/shift-short-days";
+import { formatShortDay } from "@/lib/business/short-days";
 import {
   ArrowRight,
   CalendarClock,
@@ -179,8 +181,27 @@ export async function MemberDashboard({
   const breakInProgress =
     current?.attendanceEvents[0]?.eventType === "BREAK_START";
 
+  // 人が足りない日（公開済みの在店予定でキャストが1名以下の日）を一番上に出す（透 2026-12-29）
+  const shortDays = await getShortDaysForStaff(staff.id, organizationId);
+
   return (
     <div className="space-y-6">
+      {shortDays.map((sd) => (
+        <section
+          key={sd.storeId}
+          role="status"
+          data-testid="short-days"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 shadow-sm"
+        >
+          <p className="flex items-start gap-2 font-medium">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              {shortDays.length > 1 ? `${sd.storeName}: ` : ""}
+              {sd.dates.map(formatShortDay).join("・")}は人が足りません。出られる人は店長に連絡してください。
+            </span>
+          </p>
+        </section>
+      ))}
       <PageHeader
         title={`おかえりなさい、${staff.displayName} さん`}
         description={format(jstNow, "yyyy年M月d日(E)", { locale: ja })}
