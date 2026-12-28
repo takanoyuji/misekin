@@ -18,6 +18,8 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
+  moveStaffOnBoard,
+  setStaffInternalForStore,
   setTimeAvailabilityByAdmin,
   updateTimeAvailabilityDeadlines,
   updateTimeShiftPresets,
@@ -661,5 +663,63 @@ describe.skipIf(!HAS_DB)("時刻で組む在店予定（実DB）", () => {
     expect(old.error).toBe(PAST_SHIFT_LOCKED_MESSAGE);
 
     await db.shift.delete({ where: { id: past.id } });
+  });
+
+  it("内勤の印: 店の管理者だけが付け外しでき、監査ログを残す。キャスト・所属していない店は弾く（透 2026-12-29）", async () => {
+    asUser(castUserId);
+    const denied = await setStaffInternalForStore(organizationId, timeStoreId, staffId, true);
+    expect(denied.error).toBeTruthy();
+
+    asUser(adminUserId);
+    const ok = await setStaffInternalForStore(organizationId, timeStoreId, staffId, true);
+    expect(ok.error).toBeUndefined();
+    const ss = await db.staffStore.findFirstOrThrow({ where: { storeId: timeStoreId, staffId } });
+    expect(ss.isInternalStaff).toBe(true);
+    const log = await db.auditLog.findFirst({
+      where: { organizationId, targetType: "StaffStore", targetId: ss.id },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(log?.reason).toBe("この店の内勤にした");
+
+    const off = await setStaffInternalForStore(organizationId, timeStoreId, staffId, false);
+    expect(off.error).toBeUndefined();
+    const ss2 = await db.staffStore.findFirstOrThrow({ where: { storeId: timeStoreId, staffId } });
+    expect(ss2.isInternalStaff).toBe(false);
+
+    // 所属していない店
+    const notHere = await setStaffInternalForStore(organizationId, timeStore2Id, "no-such-staff", true);
+    expect(notHere.error).toBeTruthy();
+  });
+
+  it("並び順: 管理者が ←→ で動かすと店ごとに保存され、端では動かない。キャストは弾く（透 2026-12-29）", async () => {
+    // 2人目を同じ店に入れる
+    const u2 = await db.user.create({ data: { email: `${tag}-order@example.com`, name: "order" } });
+    const s2 = await db.staff.create({
+      data: { organizationId, userId: u2.id, displayName: `${tag}-あとの人`, status: "ACTIVE" },
+    });
+    await db.staffStore.create({ data: { staffId: s2.id, storeId: timeStoreId, startDate: new Date() } });
+    try {
+      const { listBoardStaff } = await import("@/lib/shift-board-staff");
+      const ids = async () => (await listBoardStaff(timeStoreId, organizationId)).map((r) => r.staff.id);
+      const first = await ids();
+      expect(first).toContain(s2.id);
+
+      asUser(castUserId);
+      expect((await moveStaffOnBoard(organizationId, timeStoreId, s2.id, -1)).error).toBeTruthy();
+
+      asUser(adminUserId);
+      const last = first[first.length - 1];
+      expect((await moveStaffOnBoard(organizationId, timeStoreId, last, 1)).error).toBeUndefined();
+      expect(await ids()).toEqual(first); // 右端はそのまま
+      expect((await moveStaffOnBoard(organizationId, timeStoreId, last, -1)).error).toBeUndefined();
+      const moved = await ids();
+      expect(moved.indexOf(last)).toBe(first.length - 2);
+      const rows = await db.staffStore.findMany({ where: { storeId: timeStoreId }, select: { boardOrder: true } });
+      expect(rows.every((r) => r.boardOrder !== null)).toBe(true);
+    } finally {
+      await db.staffStore.deleteMany({ where: { staffId: s2.id } });
+      await db.staff.delete({ where: { id: s2.id } });
+      await db.user.delete({ where: { id: u2.id } });
+    }
   });
 });

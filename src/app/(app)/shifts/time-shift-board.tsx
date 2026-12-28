@@ -8,13 +8,15 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Loader2, Send, TriangleAlert, Wand2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Send, TriangleAlert, Wand2, X } from "lucide-react";
 
 import {
   fillTimeShiftsFromAvailability,
+  moveStaffOnBoard,
   publishTimeShifts,
   removeTimeShift,
   setTimeAvailabilityByAdmin,
+  setStaffInternalForStore,
   setTimeShiftDayTarget,
   upsertTimeShift,
 } from "@/actions/time-shift";
@@ -34,6 +36,8 @@ interface DayLabel {
 interface Cast {
   id: string;
   displayName: string;
+  /** この店では内勤（人数をキャストと分けて数える。2026-12-29 透） */
+  isInternal: boolean;
 }
 interface Availability {
   staffId: string;
@@ -136,13 +140,23 @@ export function TimeShiftBoard(props: Props) {
         }))
       : [];
   // 日ごとの在店予定の人数（下書き＋公開済み。同じ人は1人）。表の日付の下に出す（透 2026-12-27「その日これで何人なのかわかりにくい」）
-  const staffByDay = new Map<string, { all: Set<string>; published: Set<string> }>();
+  // キャストと内勤は分けて数え、目標人数はキャストの人数と比べる（透 2026-12-29「内勤さんは人数を別で考えたい」）
+  const internalIds = new Set(casts.filter((c) => c.isInternal).map((c) => c.id));
+  const staffByDay = new Map<string, { all: Set<string>; published: Set<string>; internal: Set<string> }>();
   for (const s of shifts) {
-    const e = staffByDay.get(s.businessDate) ?? { all: new Set<string>(), published: new Set<string>() };
-    e.all.add(s.staffId);
-    if (s.status === "PUBLISHED") e.published.add(s.staffId);
+    const e = staffByDay.get(s.businessDate) ?? {
+      all: new Set<string>(),
+      published: new Set<string>(),
+      internal: new Set<string>(),
+    };
+    if (internalIds.has(s.staffId)) e.internal.add(s.staffId);
+    else {
+      e.all.add(s.staffId);
+      if (s.status === "PUBLISHED") e.published.add(s.staffId);
+    }
     staffByDay.set(s.businessDate, e);
   }
+  const hasInternal = internalIds.size > 0;
   const publishedCount = shifts.filter((s) => s.status === "PUBLISHED").length;
   const revisions = shifts.reduce((n, s) => n + s.revisionCount, 0);
   const submittedCasts = new Set(availabilities.map((a) => a.staffId));
@@ -297,24 +311,77 @@ export function TimeShiftBoard(props: Props) {
           この店舗に所属しているキャストがいません。
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+        // 表の中でスクロールさせ、名前の行（上）と日付の列（左）を固定する（透 2026-12-29「上までさかのぼらないといけないため、見づらい」）
+        <div
+          className="max-h-[calc(100dvh-12rem)] min-h-64 overflow-auto rounded-xl border border-border bg-card shadow-sm"
+          data-testid="time-shift-scroll"
+        >
           {/* 表は中身の幅だけにする。w-full だとキャストが少ない店で1人の列が画面いっぱいに広がり見づらい（透 2026-12-26）*/}
           <table className="w-max border-collapse text-xs" data-testid="time-shift-table">
             <thead>
               <tr className="bg-muted/50">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 min-w-[5.5rem] border-b border-border bg-muted px-2 py-2 text-left font-medium"
+                  className="sticky left-0 top-0 z-30 min-w-[5.5rem] border-b border-border bg-muted px-2 py-2 text-left font-medium"
                 >
                   日付
                 </th>
-                {casts.map((c) => (
+                {casts.map((c, ci) => (
                   <th
                     key={c.id}
                     scope="col"
-                    className="w-24 min-w-24 max-w-28 border-b border-l border-border px-2 py-2 text-left font-medium break-words"
+                    className="sticky top-0 z-20 w-24 min-w-24 max-w-28 border-b border-l border-border bg-muted px-2 py-2 text-left align-top font-medium break-words"
+                    data-internal={c.isInternal ? "1" : undefined}
                   >
-                    {c.displayName}
+                    <span className="block">{c.displayName}</span>
+                    <label className="mt-1 inline-flex cursor-pointer items-center gap-1 text-[10px] font-normal text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={c.isInternal}
+                        disabled={isPending}
+                        onChange={(e) => {
+                          const v = e.currentTarget.checked;
+                          run(null, async () => {
+                            const r = await setStaffInternalForStore(organizationId, storeId, c.id, v);
+                            return r.error ? { error: r.error } : {};
+                          });
+                        }}
+                        className="size-3"
+                        aria-label={`${c.displayName} をこの店の内勤として数える`}
+                      />
+                      内勤
+                    </label>
+                    {/* 並び順を店ごとに動かす（透 2026-12-29「並び順を自分で動かしたい」）。スマホでも押せるボタンにする */}
+                    <span className="mt-1 flex gap-1" data-testid="board-move">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          run(null, async () => {
+                            const r = await moveStaffOnBoard(organizationId, storeId, c.id, -1);
+                            return r.error ? { error: r.error } : {};
+                          })
+                        }
+                        disabled={isPending || ci === 0}
+                        aria-label={`${c.displayName} を左へ`}
+                        className="inline-flex size-7 items-center justify-center rounded border border-border bg-background hover:bg-muted disabled:opacity-30"
+                      >
+                        <ChevronLeft className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          run(null, async () => {
+                            const r = await moveStaffOnBoard(organizationId, storeId, c.id, 1);
+                            return r.error ? { error: r.error } : {};
+                          })
+                        }
+                        disabled={isPending || ci === casts.length - 1}
+                        aria-label={`${c.displayName} を右へ`}
+                        className="inline-flex size-7 items-center justify-center rounded border border-border bg-background hover:bg-muted disabled:opacity-30"
+                      >
+                        <ChevronRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
                   </th>
                 ))}
               </tr>
@@ -348,9 +415,15 @@ export function TimeShiftBoard(props: Props) {
                           data-testid="day-staff-count"
                           data-short={short ? "1" : undefined}
                         >
-                          在店 <strong className={`font-numeric ${short ? "text-red-600" : "text-foreground"}`}>{count}</strong>
+                          {hasInternal ? "キャスト " : "在店 "}
+                          <strong className={`font-numeric ${short ? "text-red-600" : "text-foreground"}`}>{count}</strong>
                           {target !== undefined ? ` / ${target}` : ""}人
                           {n && n.published.size < n.all.size && `（公開${n.published.size}）`}
+                          {hasInternal && (
+                            <span className="block" data-testid="day-internal-count">
+                              内勤 <strong className="font-numeric text-foreground">{n?.internal.size ?? 0}</strong>人
+                            </span>
+                          )}
                         </span>
                       );
                     })()}

@@ -24,6 +24,8 @@ import {
   parseTimePresets,
 } from "@/lib/business/time-shift";
 import { parseDayTargets } from "@/lib/business/time-shift-day-targets";
+import { pickHalf, splitHalves } from "@/lib/business/time-shift-half";
+import { listBoardStaff } from "@/lib/shift-board-staff";
 import { TimeShiftBoard } from "./time-shift-board";
 
 function addDaysStr(date: string, days: number): string {
@@ -37,11 +39,14 @@ export async function TimeShiftsView({
   stores,
   storeId,
   periodParam,
+  halfParam,
 }: {
   organizationId: string;
   stores: { id: string; name: string }[];
   storeId: string;
   periodParam?: string;
+  /** "1"（〜15日）/ "2"（16日〜）/ "all"。無ければ今日が入っている半月（2026-12-29 透） */
+  halfParam?: string;
 }) {
   const store = await db.store.findFirstOrThrow({
     where: { id: storeId, organizationId },
@@ -68,22 +73,24 @@ export async function TimeShiftsView({
     addDaysStr(period.start, -1)
   );
   const next = getNextPeriod(store.shiftPeriodUnit, store.shiftPeriodStartDay, period);
-  const days = daysInPeriod(period);
+  // 半月ごとに出す（透 2026-12-29「1-15 16-30など、別ページで作業出来たらうれしい」）。
+  // 表・件数・下書き作成・公開は、出している範囲（view）だけを対象にする
+  const half = pickHalf(period.start, period.end, today, halfParam);
+  const halves = splitHalves(period.start, period.end);
+  const view = half ? { start: half.from, end: half.to } : { start: period.start, end: period.end };
+  const days = daysInPeriod(period).filter((d) => d >= view.start && d <= view.end);
 
   const [staffStores, availabilities, shifts] = await Promise.all([
-    db.staffStore.findMany({
-      where: { storeId, isActive: true, staff: { organizationId, status: "ACTIVE" } },
-      orderBy: [{ isPrimary: "desc" }, { staff: { displayName: "asc" } }],
-      select: { staff: { select: { id: true, displayName: true } } },
-    }),
+    // 並びは透が ←→ で決めた店ごとの順（新しく入った人は末尾。2026-12-29）
+    listBoardStaff(storeId, organizationId),
     db.shiftTimeAvailability.findMany({
-      where: { storeId, businessDate: { gte: period.start, lte: period.end } },
+      where: { storeId, businessDate: { gte: view.start, lte: view.end } },
       select: { staffId: true, businessDate: true, type: true, startAt: true, endAt: true },
     }),
     db.shift.findMany({
       where: {
         storeId,
-        businessDate: { gte: period.start, lte: period.end },
+        businessDate: { gte: view.start, lte: view.end },
         status: { in: ["DRAFT", "PUBLISHED"] },
       },
       orderBy: { startAt: "asc" },
@@ -108,7 +115,7 @@ export async function TimeShiftsView({
           storeId: { not: storeId },
           staffId: { in: castIds },
           status: { in: ["DRAFT", "PUBLISHED"] },
-          businessDate: { gte: addDaysStr(period.start, -1), lte: addDaysStr(period.end, 1) },
+          businessDate: { gte: addDaysStr(view.start, -1), lte: addDaysStr(view.end, 1) },
         },
         select: {
           staffId: true,
@@ -121,10 +128,11 @@ export async function TimeShiftsView({
       })
     : [];
 
-  const url = (next: { storeId?: string; period?: string }) => {
+  const url = (next: { storeId?: string; period?: string; half?: string }) => {
     const sp = new URLSearchParams();
     sp.set("storeId", next.storeId ?? storeId);
     if (next.period ?? period.start) sp.set("period", next.period ?? period.start);
+    if (next.half) sp.set("half", next.half);
     return `/shifts?${sp.toString()}`;
   };
 
@@ -175,11 +183,31 @@ export async function TimeShiftsView({
         </div>
       </div>
 
+      {halves.length > 0 && half && (
+        <nav aria-label="表示する期間" className="flex flex-wrap gap-1" data-testid="half-tabs">
+          {halves.map((h) => (
+            <Link
+              key={h.key}
+              href={url({ half: h.key })}
+              aria-current={h.key === half.key ? "page" : undefined}
+              data-half={h.key}
+              className={`inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+                h.key === half.key
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background hover:bg-muted"
+              }`}
+            >
+              {h.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+
       <TimeShiftBoard
         organizationId={organizationId}
         storeId={storeId}
-        from={period.start}
-        to={period.end}
+        from={view.start}
+        to={view.end}
         today={today}
         dayChange={{
           dayChangeHour: store.dayChangeHour,
@@ -212,7 +240,7 @@ export async function TimeShiftsView({
             o.store
           ),
         }))}
-        casts={staffStores.map((ss) => ss.staff)}
+        casts={staffStores.map((ss) => ({ ...ss.staff, isInternal: ss.isInternalStaff }))}
         availabilities={availabilities.map((a) => ({
           staffId: a.staffId,
           businessDate: a.businessDate,

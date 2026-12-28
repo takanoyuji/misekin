@@ -48,6 +48,7 @@ interface SearchParams {
   storeId?: string;
   weekStart?: string; // YYYY-MM-DD（週の起点）
   period?: string; // YYYY-MM-DD（時刻で組む店の期間。含まれる期間を出す）
+  half?: string; // "1" / "2" / "all"（時刻で組む店。半月ごとの表示。2026-12-29）
 }
 
 function addDaysStr(date: string, days: number): string {
@@ -112,6 +113,7 @@ export default async function ShiftsPage({
         stores={stores.map((s) => ({ id: s.id, name: s.name }))}
         storeId={storeId}
         periodParam={params.period}
+        halfParam={params.half}
       />
     );
   }

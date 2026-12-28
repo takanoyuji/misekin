@@ -3397,6 +3397,8 @@ export const StaffStoreScalarFieldEnum = {
   canClock: 'canClock',
   requirePin: 'requirePin',
   isActive: 'isActive',
+  isInternalStaff: 'isInternalStaff',
+  boardOrder: 'boardOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -28,10 +28,12 @@ export type AggregateStaffStore = {
 
 export type StaffStoreAvgAggregateOutputType = {
   pinFailCount: number | null
+  boardOrder: number | null
 }
 
 export type StaffStoreSumAggregateOutputType = {
   pinFailCount: number | null
+  boardOrder: number | null
 }
 
 export type StaffStoreMinAggregateOutputType = {
@@ -47,6 +49,8 @@ export type StaffStoreMinAggregateOutputType = {
   canClock: boolean | null
   requirePin: boolean | null
   isActive: boolean | null
+  isInternalStaff: boolean | null
+  boardOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +68,8 @@ export type StaffStoreMaxAggregateOutputType = {
   canClock: boolean | null
   requirePin: boolean | null
   isActive: boolean | null
+  isInternalStaff: boolean | null
+  boardOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -81,6 +87,8 @@ export type StaffStoreCountAggregateOutputType = {
   canClock: number
   requirePin: number
   isActive: number
+  isInternalStaff: number
+  boardOrder: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,10 +97,12 @@ export type StaffStoreCountAggregateOutputType = {
 
 export type StaffStoreAvgAggregateInputType = {
   pinFailCount?: true
+  boardOrder?: true
 }
 
 export type StaffStoreSumAggregateInputType = {
   pinFailCount?: true
+  boardOrder?: true
 }
 
 export type StaffStoreMinAggregateInputType = {
@@ -108,6 +118,8 @@ export type StaffStoreMinAggregateInputType = {
   canClock?: true
   requirePin?: true
   isActive?: true
+  isInternalStaff?: true
+  boardOrder?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -125,6 +137,8 @@ export type StaffStoreMaxAggregateInputType = {
   canClock?: true
   requirePin?: true
   isActive?: true
+  isInternalStaff?: true
+  boardOrder?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +156,8 @@ export type StaffStoreCountAggregateInputType = {
   canClock?: true
   requirePin?: true
   isActive?: true
+  isInternalStaff?: true
+  boardOrder?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -246,6 +262,8 @@ export type StaffStoreGroupByOutputType = {
   canClock: boolean
   requirePin: boolean
   isActive: boolean
+  isInternalStaff: boolean
+  boardOrder: number | null
   createdAt: Date
   updatedAt: Date
   _count: StaffStoreCountAggregateOutputType | null
@@ -286,6 +304,8 @@ export type StaffStoreWhereInput = {
   canClock?: Prisma.BoolFilter<"StaffStore"> | boolean
   requirePin?: Prisma.BoolFilter<"StaffStore"> | boolean
   isActive?: Prisma.BoolFilter<"StaffStore"> | boolean
+  isInternalStaff?: Prisma.BoolFilter<"StaffStore"> | boolean
+  boardOrder?: Prisma.IntNullableFilter<"StaffStore"> | number | null
   createdAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
   staff?: Prisma.XOR<Prisma.StaffScalarRelationFilter, Prisma.StaffWhereInput>
@@ -308,6 +328,8 @@ export type StaffStoreOrderByWithRelationInput = {
   canClock?: Prisma.SortOrder
   requirePin?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isInternalStaff?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   staff?: Prisma.StaffOrderByWithRelationInput
@@ -334,6 +356,8 @@ export type StaffStoreWhereUniqueInput = Prisma.AtLeast<{
   canClock?: Prisma.BoolFilter<"StaffStore"> | boolean
   requirePin?: Prisma.BoolFilter<"StaffStore"> | boolean
   isActive?: Prisma.BoolFilter<"StaffStore"> | boolean
+  isInternalStaff?: Prisma.BoolFilter<"StaffStore"> | boolean
+  boardOrder?: Prisma.IntNullableFilter<"StaffStore"> | number | null
   createdAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
   staff?: Prisma.XOR<Prisma.StaffScalarRelationFilter, Prisma.StaffWhereInput>
@@ -356,6 +380,8 @@ export type StaffStoreOrderByWithAggregationInput = {
   canClock?: Prisma.SortOrder
   requirePin?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isInternalStaff?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StaffStoreCountOrderByAggregateInput
@@ -381,6 +407,8 @@ export type StaffStoreScalarWhereWithAggregatesInput = {
   canClock?: Prisma.BoolWithAggregatesFilter<"StaffStore"> | boolean
   requirePin?: Prisma.BoolWithAggregatesFilter<"StaffStore"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"StaffStore"> | boolean
+  isInternalStaff?: Prisma.BoolWithAggregatesFilter<"StaffStore"> | boolean
+  boardOrder?: Prisma.IntNullableWithAggregatesFilter<"StaffStore"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StaffStore"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StaffStore"> | Date | string
 }
@@ -396,6 +424,8 @@ export type StaffStoreCreateInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff: Prisma.StaffCreateNestedOneWithoutStaffStoresInput
@@ -418,6 +448,8 @@ export type StaffStoreUncheckedCreateInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wageHistories?: Prisma.WageHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -436,6 +468,8 @@ export type StaffStoreUpdateInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -458,6 +492,8 @@ export type StaffStoreUncheckedUpdateInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wageHistories?: Prisma.WageHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -478,6 +514,8 @@ export type StaffStoreCreateManyInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -493,6 +531,8 @@ export type StaffStoreUpdateManyMutationInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -510,6 +550,8 @@ export type StaffStoreUncheckedUpdateManyInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -542,12 +584,15 @@ export type StaffStoreCountOrderByAggregateInput = {
   canClock?: Prisma.SortOrder
   requirePin?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isInternalStaff?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type StaffStoreAvgOrderByAggregateInput = {
   pinFailCount?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrder
 }
 
 export type StaffStoreMaxOrderByAggregateInput = {
@@ -563,6 +608,8 @@ export type StaffStoreMaxOrderByAggregateInput = {
   canClock?: Prisma.SortOrder
   requirePin?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isInternalStaff?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -580,12 +627,15 @@ export type StaffStoreMinOrderByAggregateInput = {
   canClock?: Prisma.SortOrder
   requirePin?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isInternalStaff?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type StaffStoreSumOrderByAggregateInput = {
   pinFailCount?: Prisma.SortOrder
+  boardOrder?: Prisma.SortOrder
 }
 
 export type StaffStoreScalarRelationFilter = {
@@ -730,6 +780,8 @@ export type StaffStoreCreateWithoutStoreInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff: Prisma.StaffCreateNestedOneWithoutStaffStoresInput
@@ -750,6 +802,8 @@ export type StaffStoreUncheckedCreateWithoutStoreInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wageHistories?: Prisma.WageHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -799,6 +853,8 @@ export type StaffStoreScalarWhereInput = {
   canClock?: Prisma.BoolFilter<"StaffStore"> | boolean
   requirePin?: Prisma.BoolFilter<"StaffStore"> | boolean
   isActive?: Prisma.BoolFilter<"StaffStore"> | boolean
+  isInternalStaff?: Prisma.BoolFilter<"StaffStore"> | boolean
+  boardOrder?: Prisma.IntNullableFilter<"StaffStore"> | number | null
   createdAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StaffStore"> | Date | string
 }
@@ -814,6 +870,8 @@ export type StaffStoreCreateWithoutStaffInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   store: Prisma.StoreCreateNestedOneWithoutStaffStoresInput
@@ -834,6 +892,8 @@ export type StaffStoreUncheckedCreateWithoutStaffInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wageHistories?: Prisma.WageHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -878,6 +938,8 @@ export type StaffStoreCreateWithoutWageHistoriesInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff: Prisma.StaffCreateNestedOneWithoutStaffStoresInput
@@ -899,6 +961,8 @@ export type StaffStoreUncheckedCreateWithoutWageHistoriesInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transportationHistories?: Prisma.TransportationHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -932,6 +996,8 @@ export type StaffStoreUpdateWithoutWageHistoriesInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -953,6 +1019,8 @@ export type StaffStoreUncheckedUpdateWithoutWageHistoriesInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transportationHistories?: Prisma.TransportationHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -970,6 +1038,8 @@ export type StaffStoreCreateWithoutTransportationHistoriesInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff: Prisma.StaffCreateNestedOneWithoutStaffStoresInput
@@ -991,6 +1061,8 @@ export type StaffStoreUncheckedCreateWithoutTransportationHistoriesInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wageHistories?: Prisma.WageHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -1024,6 +1096,8 @@ export type StaffStoreUpdateWithoutTransportationHistoriesInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -1045,6 +1119,8 @@ export type StaffStoreUncheckedUpdateWithoutTransportationHistoriesInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wageHistories?: Prisma.WageHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -1062,6 +1138,8 @@ export type StaffStoreCreateWithoutTransportationChangeRequestsInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff: Prisma.StaffCreateNestedOneWithoutStaffStoresInput
@@ -1083,6 +1161,8 @@ export type StaffStoreUncheckedCreateWithoutTransportationChangeRequestsInput = 
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   wageHistories?: Prisma.WageHistoryUncheckedCreateNestedManyWithoutStaffStoreInput
@@ -1116,6 +1196,8 @@ export type StaffStoreUpdateWithoutTransportationChangeRequestsInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -1137,6 +1219,8 @@ export type StaffStoreUncheckedUpdateWithoutTransportationChangeRequestsInput = 
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wageHistories?: Prisma.WageHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -1155,6 +1239,8 @@ export type StaffStoreCreateManyStoreInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1170,6 +1256,8 @@ export type StaffStoreUpdateWithoutStoreInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -1190,6 +1278,8 @@ export type StaffStoreUncheckedUpdateWithoutStoreInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wageHistories?: Prisma.WageHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -1209,6 +1299,8 @@ export type StaffStoreUncheckedUpdateManyWithoutStoreInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1225,6 +1317,8 @@ export type StaffStoreCreateManyStaffInput = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1240,6 +1334,8 @@ export type StaffStoreUpdateWithoutStaffInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   store?: Prisma.StoreUpdateOneRequiredWithoutStaffStoresNestedInput
@@ -1260,6 +1356,8 @@ export type StaffStoreUncheckedUpdateWithoutStaffInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   wageHistories?: Prisma.WageHistoryUncheckedUpdateManyWithoutStaffStoreNestedInput
@@ -1279,6 +1377,8 @@ export type StaffStoreUncheckedUpdateManyWithoutStaffInput = {
   canClock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   requirePin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isInternalStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  boardOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1345,6 +1445,8 @@ export type StaffStoreSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   staff?: boolean | Prisma.StaffDefaultArgs<ExtArgs>
@@ -1368,6 +1470,8 @@ export type StaffStoreSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   staff?: boolean | Prisma.StaffDefaultArgs<ExtArgs>
@@ -1387,6 +1491,8 @@ export type StaffStoreSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   staff?: boolean | Prisma.StaffDefaultArgs<ExtArgs>
@@ -1406,11 +1512,13 @@ export type StaffStoreSelectScalar = {
   canClock?: boolean
   requirePin?: boolean
   isActive?: boolean
+  isInternalStaff?: boolean
+  boardOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StaffStoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "staffId" | "storeId" | "startDate" | "endDate" | "isPrimary" | "pinHash" | "pinFailCount" | "pinLockedUntil" | "canClock" | "requirePin" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["staffStore"]>
+export type StaffStoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "staffId" | "storeId" | "startDate" | "endDate" | "isPrimary" | "pinHash" | "pinFailCount" | "pinLockedUntil" | "canClock" | "requirePin" | "isActive" | "isInternalStaff" | "boardOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["staffStore"]>
 export type StaffStoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   staff?: boolean | Prisma.StaffDefaultArgs<ExtArgs>
   store?: boolean | Prisma.StoreDefaultArgs<ExtArgs>
@@ -1450,6 +1558,15 @@ export type $StaffStorePayload<ExtArgs extends runtime.Types.Extensions.Internal
     canClock: boolean
     requirePin: boolean
     isActive: boolean
+    /**
+     * この店では内勤（キャストでない店のスタッフ）。在店予定の表で人数をキャストと分けて数える（星狼 2026-12-29 透）。
+     * 店ごとに持つ（同じ人が店によって役割が違うことがあるため）
+     */
+    isInternalStaff: boolean
+    /**
+     * 在店予定の表での並び順（左から。店ごと）。null は末尾（新しく入った人）。透が ←→ で動かす（星狼 2026-12-29）
+     */
+    boardOrder: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["staffStore"]>
@@ -1892,6 +2009,8 @@ export interface StaffStoreFieldRefs {
   readonly canClock: Prisma.FieldRef<"StaffStore", 'Boolean'>
   readonly requirePin: Prisma.FieldRef<"StaffStore", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"StaffStore", 'Boolean'>
+  readonly isInternalStaff: Prisma.FieldRef<"StaffStore", 'Boolean'>
+  readonly boardOrder: Prisma.FieldRef<"StaffStore", 'Int'>
   readonly createdAt: Prisma.FieldRef<"StaffStore", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StaffStore", 'DateTime'>
 }

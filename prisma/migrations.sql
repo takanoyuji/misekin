@@ -524,3 +524,9 @@ ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeAvailabilityDeadlines" JSONB 
 
 -- AddTimeShiftDayTargets: 日ごとの目標の在店人数（星狼。2026-12-27）。{"YYYY-MM-DD": 人数}。追加のみ
 ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "timeShiftDayTargets" JSONB NOT NULL DEFAULT '{}';
+
+-- AddStaffStoreInternal: この店では内勤か（星狼。2026-12-29 透「内勤さんは人数を別で考えたい」）。追加のみ
+ALTER TABLE "staff_stores" ADD COLUMN IF NOT EXISTS "isInternalStaff" BOOLEAN NOT NULL DEFAULT false;
+
+-- AddStaffStoreBoardOrder: 在店予定の表での並び順（星狼。2026-12-29 透「名前の並びを自分で動かしたい」）。null は末尾。追加のみ
+ALTER TABLE "staff_stores" ADD COLUMN IF NOT EXISTS "boardOrder" INTEGER;

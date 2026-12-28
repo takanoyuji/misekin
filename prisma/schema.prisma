@@ -346,6 +346,11 @@ model StaffStore {
   canClock       Boolean   @default(true)
   requirePin     Boolean   @default(true)
   isActive       Boolean   @default(true)
+  /// この店では内勤（キャストでない店のスタッフ）。在店予定の表で人数をキャストと分けて数える（星狼 2026-12-29 透）。
+  /// 店ごとに持つ（同じ人が店によって役割が違うことがあるため）
+  isInternalStaff Boolean  @default(false)
+  /// 在店予定の表での並び順（左から。店ごと）。null は末尾（新しく入った人）。透が ←→ で動かす（星狼 2026-12-29）
+  boardOrder     Int?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

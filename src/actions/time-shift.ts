@@ -10,6 +10,7 @@
  *   公開後に消すと行は消さず CANCELLED にする（キャストの画面と API から消え、記録は残る）
  */
 import { MAX_DAY_TARGET, parseDayTargets } from "@/lib/business/time-shift-day-targets";
+import { listBoardStaff } from "@/lib/shift-board-staff";
 import { revalidatePath } from "next/cache";
 import { format } from "date-fns";
 
@@ -644,6 +645,91 @@ export async function setTimeShiftDayTarget(
     return { success: true };
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : "目標の人数の保存に失敗しました" };
+  }
+}
+
+/**
+ * この店での内勤の印を付ける・外す（StaffStore.isInternalStaff。2026-12-29 透「内勤さんは人数を別で考えたい」）。
+ * 在店予定の表で、在店人数をキャストと内勤に分けて数えるのに使う。目標人数はキャストの人数として比べる。
+ * 店の管理者だけ。監査ログを残す
+ */
+export async function setStaffInternalForStore(
+  organizationId: string,
+  storeId: string,
+  staffId: string,
+  isInternal: boolean
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+  if (typeof staffId !== "string" || !staffId || typeof isInternal !== "boolean") return { error: "入力値が不正です" };
+  try {
+    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const ss = await db.staffStore.findFirst({
+      where: { storeId, staffId, staff: { organizationId } },
+      select: { id: true, isInternalStaff: true },
+    });
+    if (!ss) return { error: "この店舗に所属しているスタッフではありません" };
+    if (ss.isInternalStaff === isInternal) return { success: true };
+    await db.staffStore.update({ where: { id: ss.id }, data: { isInternalStaff: isInternal } });
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "STAFF_UPDATE",
+      targetType: "StaffStore",
+      targetId: ss.id,
+      storeId,
+      before: { isInternalStaff: ss.isInternalStaff },
+      after: { isInternalStaff: isInternal },
+      reason: isInternal ? "この店の内勤にした" : "この店の内勤を外した",
+    });
+    revalidatePath("/shifts");
+    return { success: true };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "内勤の設定の保存に失敗しました" };
+  }
+}
+
+/**
+ * 在店予定の表で、キャストを1つ左（-1）か右（+1）へ動かす（透 2026-12-29）。
+ * 店の今の並びを 0,1,2… で保存し直すので、新しく入った人（null）もこの時点で番号が付く。監査ログを残す
+ */
+export async function moveStaffOnBoard(
+  organizationId: string,
+  storeId: string,
+  staffId: string,
+  direction: -1 | 1
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "ログインが必要です" };
+  if (typeof staffId !== "string" || !staffId || (direction !== -1 && direction !== 1)) return { error: "入力値が不正です" };
+  try {
+    await assertTimeStoreAccess(session.user.id, organizationId, storeId);
+    const list = await listBoardStaff(storeId, organizationId);
+    const i = list.findIndex((r) => r.staff.id === staffId);
+    if (i < 0) return { error: "この店舗に所属しているスタッフではありません" };
+    const j = i + direction;
+    if (j < 0 || j >= list.length) return { success: true };
+    const before = list.map((r) => r.staff.displayName);
+    const next = [...list];
+    [next[i], next[j]] = [next[j], next[i]];
+    await db.$transaction(
+      next.map((r, k) => db.staffStore.update({ where: { id: r.id }, data: { boardOrder: k } }))
+    );
+    await createAuditLog({
+      organizationId,
+      actorUserId: session.user.id,
+      action: "STORE_UPDATE",
+      targetType: "Store",
+      targetId: storeId,
+      storeId,
+      before: { boardOrder: before },
+      after: { boardOrder: next.map((r) => r.staff.displayName) },
+      reason: "在店予定の表の並び順を変更",
+    });
+    revalidatePath("/shifts");
+    return { success: true };
+  } catch (error: unknown) {
+    return { error: error instanceof Error ? error.message : "並び順の保存に失敗しました" };
   }
 }
 
